@@ -126,10 +126,26 @@
     .ex3-scope .ex3-shake {
       animation: ex3-shake 0.32s ease-in-out;
     }
+    .ex3-scope .ex3-studio-sheet {
+      box-shadow: 0 6px 20px -6px rgba(27, 25, 24, 0.12), 0 1px 3px rgba(27, 25, 24, 0.06);
+    }
+    .ex3-scope button:not(:disabled) {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .ex3-scope button:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    .ex3-scope button:not(:disabled):active {
+      transform: translateY(0) scale(0.985);
+    }
     @media (prefers-reduced-motion: reduce) {
       .ex3-scope .ex3-shake,
       .ex3-scope .ex3-slot-ready .ex3-slot-box {
-        animation: none;
+        animation: none !important;
+      }
+      .ex3-scope button:not(:disabled):hover,
+      .ex3-scope button:not(:disabled):active {
+        transform: none !important;
       }
     }
   </style>
@@ -196,6 +212,9 @@
           </button>
         </div>
       </div>
+      <div class="h-1 w-full bg-slate-200/80 overflow-hidden" aria-hidden="true">
+        <div id="ex3-top-progress" class="h-full bg-rocva transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
     </header>
 
     <!-- Main Workspace -->
@@ -235,13 +254,16 @@
         id="ex3-completion"
         data-role="completion-panel"
         hidden
-        class="hidden rounded-xl border-2 border-emerald-600 bg-emerald-50 p-4 sm:p-5 shadow-sm"
+        class="hidden rounded-xl border-2 border-emerald-600 bg-emerald-50 p-4 sm:p-5 shadow-sm space-y-3"
       >
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="space-y-1">
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">
-              Installatietekening &amp; Eendraadsschema Goedgekeurd
-            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                Installatietekening &amp; Eendraadsschema Goedgekeurd
+              </p>
+              <span id="ex3-mastery-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white">★★★ Vakmanschap</span>
+            </div>
             <h2 class="text-lg font-bold text-emerald-950">
               Uitstekend werk! De werkplaatsinstallatie voldoet volledig aan NEN 1010, IEC 60617, IEC 60445 en NEN 5152.
             </h2>
@@ -257,18 +279,78 @@
             Opnieuw oefenen
           </button>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-emerald-200/80 text-xs text-emerald-950">
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">NEN 1010 · Groepenkast</strong>
+            Volgorde Q0 (hoofdschakelaar) → F0 (ALS 30 mA, max. 4 groepen) → eindgroepen F1/F2 (B16) met eigen PE-rail.
+          </div>
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">IEC 60617 / NEN 5152</strong>
+            Eenduidige installatiesymbolen op plattegrond (S0 bij M1, E1 plafond, X1 werkbank, S1 klinkzijde deur).
+          </div>
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">IEC 60445 · Groepsscheiding</strong>
+            G1 en G2 strikt gescheiden; altijd fase schakelen (L→T 1,5 mm²), nooit N of PE schakelen; voeding 2,5 mm².
+          </div>
+        </div>
       </section>
 
-      <!-- Feedback Live Region -->
-      <div
-        id="ex3-feedback"
-        data-role="feedback"
-        role="status"
-        aria-live="polite"
-        data-tone="neutral"
-        class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-relaxed shadow-sm"
-      >
-        <strong>Stap 1:</strong> Kies een symbool uit het IEC/NEN-palet onder de tekeningen en tik daarna op de juiste positie (<code>?</code>) in de plattegrond of het eendraadsschema van de groepenkast.
+      <!-- Feedback Live Region + Progressive Vakcoach Hint Coach -->
+      <div class="space-y-2">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-start gap-2">
+          <div
+            id="ex3-feedback"
+            data-role="feedback"
+            role="status"
+            aria-live="polite"
+            data-tone="neutral"
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors"
+          >
+            <strong>Stap 1:</strong> Kies een symbool uit het IEC/NEN-palet onder de tekeningen en tik daarna op de juiste positie (<code>?</code>) in de plattegrond of het eendraadsschema van de groepenkast.
+          </div>
+          <button
+            type="button"
+            id="ex3-hint-btn"
+            data-role="hint-btn"
+            aria-expanded="false"
+            aria-controls="ex3-hint-panel"
+            class="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 shrink-0 transition"
+          >
+            <span aria-hidden="true">💡</span>
+            <span>Vakcoach tip</span>
+          </button>
+        </div>
+        <div
+          id="ex3-hint-panel"
+          data-role="hint-panel"
+          hidden
+          class="hidden rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-sm text-amber-950 shadow-sm space-y-2"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-200/90 text-amber-950 uppercase tracking-wide">Vakcoach</span>
+              <span id="ex3-hint-badge" class="text-xs font-bold text-amber-800">Tip 1 van 2 · Denkrichting</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="ex3-hint-more-btn"
+                class="min-h-[44px] px-3 py-2 rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-xs font-semibold text-amber-950 transition"
+              >
+                Toon normcheck (2/2) →
+              </button>
+              <button
+                type="button"
+                id="ex3-hint-close-btn"
+                aria-label="Sluit tip"
+                class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900 hover:bg-amber-100 transition"
+              >
+                Sluiten
+              </button>
+            </div>
+          </div>
+          <p id="ex3-hint-text" class="leading-relaxed text-sm"></p>
+        </div>
       </div>
 
       <!-- Responsive Grid: Primary Workspace + Sidebar -->
@@ -278,7 +360,7 @@
           <!-- Linked Dual-SVG Drawing Card Grid -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
             <!-- Panel A: Bouwkundige Plattegrond Technische Werkplaats -->
-            <div class="md:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-1.5 flex flex-col">
+            <div class="md:col-span-7 ex3-studio-sheet bg-white rounded-xl border border-slate-200 p-1.5 flex flex-col">
               <svg
                 id="ex3-svg-floorplan"
                 viewBox="0 0 520 400"
@@ -299,6 +381,11 @@
                     <rect width="8" height="8" fill="#16A34A" />
                     <rect x="0" y="0" width="4" height="8" fill="#FACC15" />
                   </pattern>
+                  <radialGradient id="ex3-lamp-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FDE047" stop-opacity="0.72" />
+                    <stop offset="55%" stop-color="#FEF08A" stop-opacity="0.38" />
+                    <stop offset="100%" stop-color="#FEF08A" stop-opacity="0" />
+                  </radialGradient>
                 </defs>
 
                 <!-- CAD Title Bar -->
@@ -455,7 +542,7 @@
 
                 <!-- E1: Lichtpunt -->
                 <g id="ex3-slot-lichtpunt" class="ex3-slot" data-interactive="true" data-slot-id="lichtpunt" data-slot-placed="false" role="button" tabindex="0" aria-label="Positie E1 in plafondverlichtingszone: plaats symbool">
-                  <circle class="ex3-lamp-halo" cx="324" cy="168" r="27" fill="#FEF08A" fill-opacity="0.48" />
+                  <circle class="ex3-lamp-halo" cx="324" cy="168" r="32" fill="url(#ex3-lamp-glow)" />
                   <rect class="ex3-slot-box" x="303" y="147" width="42" height="42" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4,3" />
                   <text class="ex3-slot-q" x="324" y="174" text-anchor="middle" font-size="18" font-weight="700" fill="#64748B">?</text>
                   <g class="ex3-slot-symbol" transform="translate(303,147) scale(0.9545)"></g>
@@ -481,7 +568,7 @@
             </div>
 
             <!-- Panel B: Eendraadsschema Groepenkast (MK) -->
-            <div class="md:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-1.5 flex flex-col">
+            <div class="md:col-span-5 ex3-studio-sheet bg-white rounded-xl border border-slate-200 p-1.5 flex flex-col">
               <svg
                 id="ex3-svg-schema"
                 viewBox="0 0 360 400"
@@ -494,6 +581,12 @@
                     <rect width="8" height="8" fill="#16A34A" />
                     <rect x="0" y="0" width="4" height="8" fill="#FACC15" />
                   </pattern>
+                  <linearGradient id="ex3-din-rail" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#F1F5F9" />
+                    <stop offset="35%" stop-color="#E2E8F0" />
+                    <stop offset="70%" stop-color="#CBD5E1" />
+                    <stop offset="100%" stop-color="#E2E8F0" />
+                  </linearGradient>
                 </defs>
 
                 <!-- CAD Title Bar -->
@@ -508,9 +601,9 @@
                 <rect x="19" y="35" width="322" height="5" rx="2" fill="#ED1A3B" fill-opacity="0.16" />
 
                 <!-- 3 Metallic Horizontal DIN Rails -->
-                <rect x="26" y="92" width="278" height="14" rx="2" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
-                <rect x="26" y="176" width="278" height="14" rx="2" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
-                <rect x="26" y="264" width="278" height="14" rx="2" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+                <rect x="26" y="92" width="278" height="14" rx="2" fill="url(#ex3-din-rail)" stroke="#94A3B8" stroke-width="0.9" />
+                <rect x="26" y="176" width="278" height="14" rx="2" fill="url(#ex3-din-rail)" stroke="#94A3B8" stroke-width="0.9" />
+                <rect x="26" y="264" width="278" height="14" rx="2" fill="url(#ex3-din-rail)" stroke="#94A3B8" stroke-width="0.9" />
 
                 <!-- PE-aardrail (Groen-Geel Busbar) -->
                 <rect x="314" y="48" width="16" height="292" rx="3" fill="url(#ex3-schema-pe-stripe)" stroke="#15803D" stroke-width="1.2" />
@@ -1207,6 +1300,8 @@
           step2Unlocked: false,
           selectedTool: null,
           errors: 0,
+          hintsUsed: 0,
+          hintLevel: 0,
           placed: {
             hoofdschakelaar: false,
             als: false,
@@ -1267,7 +1362,7 @@
         var fb = $('[data-role="feedback"]');
         if (!fb) return;
         fb.setAttribute('data-tone', tone);
-        fb.className = 'rounded-xl border px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors';
+        fb.className = 'flex-1 rounded-xl border px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors';
         if (tone === 'success') {
           fb.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-950');
         } else if (tone === 'error') {
@@ -1278,6 +1373,115 @@
           fb.classList.add('border-slate-300', 'bg-white', 'text-antraciet');
         }
         fb.innerHTML = html;
+      }
+
+      /* --- Progressive 2-Step Vakcoach Hint Coach --- */
+      function getContextualHint() {
+        if (state.completed) {
+          return {
+            l1: 'Alle 8 symbolen en 5 leidingtrajecten zijn goedgekeurd! Bekijk eventueel het eendraadsschema en de plattegrond nog eens op foutloze groepsscheiding (G1/G2).',
+            l2: 'Volledige normcheck afgerond: Q0 → F0 (30 mA) → F1/F2 (B16), adercodering L (bruin), N (blauw), PE (groen-geel) op 2,5 mm² en schakeldraad T (zwart) op 1,5 mm².'
+          };
+        }
+        if (state.step === 1) {
+          var toolHints = {
+            hoofdschakelaar: {
+              l1: 'Volg de energiestroom bovenaan in de groepenkast (MK): welk component moet de hele installatie in één handeling spanningsloos kunnen maken?',
+              l2: 'Normcheck NEN 1010: De hoofdschakelaar (Q0) staat altijd direct na de voeding (1×35A) op de bovenste DIN-rail, vóór aardlekschakelaar F0.'
+            },
+            als: {
+              l1: 'Welk beveiligingscomponent staat tussen de hoofdschakelaar en de splitsing naar de eindgroepen om aardlekstromen van 30 mA af te schakelen?',
+              l2: 'Normcheck NEN 1010: Aardlekschakelaar F0 (IΔn = 30 mA, max. 4 groepen per ALS) hoort op de middelste DIN-rail tussen Q0 en de splitsing naar F1/F2.'
+            },
+            b16: {
+              l1: 'Waar komen de eindgroep-beveiligingen (B16) die elk een eigen stroomkring (G1 licht+WCD, G2 machine) beveiligen?',
+              l2: 'Normcheck NEN 1010 / IEC 60617: Plaats beide installatieautomaten B16 op de onderste DIN-rail op posities F1 (G1) en F2 (G2).'
+            },
+            schakelaar: {
+              l1: 'Waar verwacht een monteur of gebruiker de lichtschakelaar als je de werkplaats binnenloopt?',
+              l2: 'Normcheck NEN 5152: De enkelpolige schakelaar (S1) hoort direct naast de toegangsdeur aan de klinkzijde (onderin de plattegrond).'
+            },
+            lichtpunt: {
+              l1: 'Waar moet het armatuur komen om de werkplaats centraal te verlichten?',
+              l2: 'Normcheck NEN 5152: Plaats het lichtpunt (E1) midden in de gearceerde plafond-verlichtingszone, aangesloten via leiding L3.'
+            },
+            wcd: {
+              l1: 'Waar wordt handgereedschap ingeplugd met beschermingscontact?',
+              l2: 'Normcheck NEN 5152 / NEN 1010: Plaats de geaarde wandcontactdoos (X1) op de wand direct bij de werkbank, gevoed door leiding L4.'
+            },
+            noodstop: {
+              l1: 'Waar moet een bediener direct kunnen ingrijpen als er bij de kolomboormachine (M1) iets misgaat?',
+              l2: 'Normcheck EN 60204-1: De noodstop (S0) hoort nooit in de meterkast, maar direct binnen handbereik op positie S0 naast de kolomboormachine M1.'
+            }
+          };
+          if (state.selectedTool && toolHints[state.selectedTool]) {
+            return toolHints[state.selectedTool];
+          }
+          var openSlotOrder = ['hoofdschakelaar', 'als', 'b16-g1', 'b16-g2', 'noodstop', 'lichtpunt', 'wcd', 'schakelaar'];
+          var nextSlot = openSlotOrder.find(function (sid) { return !state.placed[sid]; });
+          if (nextSlot) {
+            var expectedKey = SLOTS[nextSlot].expected;
+            return toolHints[expectedKey];
+          }
+        }
+        var runHints = {
+          L1: {
+            l1: 'Leiding L1 voedt de centraaldoos (CD) vanuit de meterkast voor verlichting en de WCD. Welke eindgroep hoort daarbij en welke drie basisaders (230 V + aarde) zijn nodig?',
+            l2: 'Normcheck NEN 1010 / IEC 60445 (L1): Eindgroep G1 met constante voeding L (bruin), N (blauw) en PE (groen-geel), alle drie 2,5 mm².'
+          },
+          L2: {
+            l1: 'Leiding L2 loopt van de centraaldoos naar enkelpolige schakelaar S1. Welke draad mag je WEL schakelen en welke aders (N en PE) mogen NOOIT naar een enkelpolige schakelaar?',
+            l2: 'Normcheck NEN 1010 / IEC 60445 (L2): Eindgroep G1 met aanvoerende fase L (bruin, 2,5 mm²) en terugkerende schakeldraad T (zwart, 1,5 mm²). Geen N en geen PE!'
+          },
+          L3: {
+            l1: 'Leiding L3 loopt van de centraaldoos naar het plafondlichtpunt E1. Wil je daar een constante fase (L) of de geschakelde fase (T), plus retour en aarde?',
+            l2: 'Normcheck NEN 1010 / IEC 60445 (L3): Eindgroep G1 met zwarte schakeldraad T (1,5 mm²), blauwe nuldraad N (2,5 mm²) en groen-gele PE (2,5 mm²).'
+          },
+          L4: {
+            l1: 'Leiding L4 voedt de geaarde wandcontactdoos (X1) bij de werkbank. Moet een WCD schakelbaar zijn of constant gevoed én geaard?',
+            l2: 'Normcheck NEN 1010 (L4): Eindgroep G1 met constante fase L (bruin), N (blauw) en PE (groen-geel), allemaal 2,5 mm² voor 16 A belasting.'
+          },
+          L5: {
+            l1: 'Leiding L5 voedt de kolomboormachine (M1) via de noodstop S0. Mag deze motorbelasting op dezelfde groep als de verlichting, en welke aders zijn verplicht?',
+            l2: 'Normcheck NEN 1010 (L5): Aparte eindgroep G2 (groepsscheiding!) met L (bruin), N (blauw) en PE (groen-geel), alle drie 2,5 mm².'
+          }
+        };
+        return runHints[state.activeRun] || runHints.L1;
+      }
+
+      function closeHint() {
+        state.hintLevel = 0;
+        renderHintUI();
+      }
+
+      function renderHintUI() {
+        var btn = $('#ex3-hint-btn');
+        var panel = $('#ex3-hint-panel');
+        var badge = $('#ex3-hint-badge');
+        var text = $('#ex3-hint-text');
+        var moreBtn = $('#ex3-hint-more-btn');
+        if (!btn || !panel || !badge || !text || !moreBtn) return;
+        if (state.hintLevel === 0) {
+          panel.hidden = true;
+          panel.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        var hint = getContextualHint();
+        panel.hidden = false;
+        panel.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (state.hintLevel === 1) {
+          badge.textContent = 'Tip 1 van 2 · Denkrichting';
+          text.textContent = hint.l1;
+          moreBtn.hidden = false;
+          moreBtn.classList.remove('hidden');
+        } else {
+          badge.textContent = 'Tip 2 van 2 · Normcheck';
+          text.textContent = hint.l2;
+          moreBtn.hidden = true;
+          moreBtn.classList.add('hidden');
+        }
       }
 
       function incrementError() {
@@ -1421,6 +1625,12 @@
         var ratioEl = $('#ex3-checklist-ratio');
         if (ratioEl) ratioEl.textContent = doneTotal + ' / 8';
 
+        var topBar = $('#ex3-top-progress');
+        if (topBar) {
+          topBar.style.width = Math.round((doneTotal / 8) * 100) + '%';
+          topBar.style.backgroundColor = doneTotal === 8 ? '#059669' : '#ED1A3B';
+        }
+
         var wasCompleted = state.completed;
         state.completed = doneTotal === 8;
         var compPanel = $('[data-role="completion-panel"]');
@@ -1428,9 +1638,23 @@
           if (state.completed) {
             compPanel.hidden = false;
             compPanel.classList.remove('hidden');
+            var badge = $('#ex3-mastery-badge');
+            if (badge) {
+              if (state.errors === 0 && state.hintsUsed === 0) {
+                badge.textContent = '★★★ Vakmanschap';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white';
+              } else if (state.errors <= 3) {
+                badge.textContent = '★★☆ Goed beheerst';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+              } else {
+                badge.textContent = '★☆☆ Voltooid · Nog 1× oefenen';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white';
+              }
+            }
             var sum = $('#ex3-completion-summary');
             if (sum) {
-              sum.textContent = 'Alle 8 symboolposities en 5 leidingtrajecten (G1 & G2) zijn goedgekeurd met ' + state.errors + (state.errors === 1 ? ' fout.' : ' fouten.');
+              var hintNote = state.hintsUsed > 0 ? (' en ' + state.hintsUsed + (state.hintsUsed === 1 ? ' Vakcoach-tip' : ' Vakcoach-tips')) : '';
+              sum.textContent = 'Alle 8 symboolposities en 5 leidingtrajecten (G1 & G2) zijn goedgekeurd met ' + state.errors + (state.errors === 1 ? ' fout' : ' fouten') + hintNote + '.';
             }
             if (!wasCompleted) sound.play('complete');
           } else {
@@ -1788,6 +2012,7 @@
         renderConduitsOnSvg();
         renderStep2Panel();
         updateChecklist();
+        if (state.hintLevel > 0) renderHintUI();
       }
 
       /* --- Interaction Handlers --- */
@@ -1806,6 +2031,7 @@
         }
         renderPalette();
         renderSlots();
+        if (state.hintLevel > 0) renderHintUI();
       }
 
       function handleSlotClick(slotId) {
@@ -1836,6 +2062,7 @@
           if (total === 8) {
             state.step2Unlocked = true;
             state.step = 2;
+            closeHint();
             setFeedback('success', '<strong>Stap 1 voltooid (8/8)!</strong> Alle IEC 60617 / NEN 5152 symbolen staan op de juiste plek. Ga nu verder in <strong>Stap 2</strong>: tik op leiding <strong>L1</strong> op de plattegrond (of kies hem hieronder) om de bekabeling in te tekenen.');
           } else {
             setFeedback('success', '<strong>Goed geplaatst (' + slot.code + '):</strong> ' + placedSymOk.desc);
@@ -1857,6 +2084,7 @@
           return;
         }
         state.step = targetStep;
+        closeHint();
         sound.play('select');
         renderAll();
       }
@@ -1882,6 +2110,7 @@
         }
         renderConduitsOnSvg();
         renderStep2Panel();
+        if (state.hintLevel > 0) renderHintUI();
       }
 
       function activateCurrentRun() {
@@ -2079,6 +2308,7 @@
       function resetExercise() {
         lastRunApprovalTs = 0;
         state = createInitialState();
+        closeHint();
         var errEl = $('[data-role="error-count"]');
         if (errEl) errEl.textContent = '0';
         setFeedback('neutral', '<strong>Stap 1:</strong> Kies een symbool uit het IEC/NEN-palet onder de tekeningen en tik daarna op de juiste positie (<code>?</code>) in de plattegrond of het eendraadsschema van de groepenkast.');
@@ -2116,6 +2346,57 @@
         if (resetBtn) resetBtn.addEventListener('click', resetExercise);
         var compReset = $('#ex3-completion-reset');
         if (compReset) compReset.addEventListener('click', resetExercise);
+
+        /* Vakcoach 2-Step Hint Coach */
+        var hintBtn = $('#ex3-hint-btn');
+        if (hintBtn) {
+          hintBtn.addEventListener('click', function () {
+            if (state.hintLevel === 0) {
+              state.hintLevel = 1;
+              state.hintsUsed += 1;
+            } else {
+              state.hintLevel = 0;
+            }
+            sound.play('select');
+            renderHintUI();
+          });
+        }
+        var hintMoreBtn = $('#ex3-hint-more-btn');
+        if (hintMoreBtn) {
+          hintMoreBtn.addEventListener('click', function () {
+            if (state.hintLevel < 2) {
+              state.hintLevel = 2;
+              state.hintsUsed += 1;
+            }
+            sound.play('select');
+            renderHintUI();
+          });
+        }
+        var hintCloseBtn = $('#ex3-hint-close-btn');
+        if (hintCloseBtn) {
+          hintCloseBtn.addEventListener('click', function () {
+            closeHint();
+          });
+        }
+
+        /* Escape key: close hint and deselect active symbol tool */
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          if (root.closest && root.closest('[hidden]')) return;
+          var changed = false;
+          if (state.hintLevel > 0) {
+            closeHint();
+            changed = true;
+          }
+          if (state.step === 1 && state.selectedTool) {
+            state.selectedTool = null;
+            renderPalette();
+            renderSlots();
+            setFeedback('neutral', 'Selectie opgeheven. Kies een symbool uit het IEC/NEN-palet om verder te gaan.');
+            changed = true;
+          }
+          if (changed) sound.play('select');
+        });
 
         /* Tabs */
         var t1 = $('#ex3-tab-step1');

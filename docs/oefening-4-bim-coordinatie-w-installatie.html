@@ -98,11 +98,27 @@
     .ex4-scope .ex4-shake {
       animation: ex4-shake 0.32s ease-in-out;
     }
+    .ex4-scope .ex4-studio-sheet {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 22px -6px rgba(15, 23, 42, 0.09);
+    }
+    .ex4-scope button:not(:disabled) {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ex4-scope button:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    .ex4-scope button:not(:disabled):active {
+      transform: translateY(0) scale(0.985);
+    }
     @media (prefers-reduced-motion: reduce) {
       .ex4-scope .ex4-shake,
       .ex4-scope .ex4-clash-ring,
       .ex4-scope .ex4-pid-slot-ready .ex4-pid-box {
-        animation: none;
+        animation: none !important;
+      }
+      .ex4-scope button:not(:disabled):hover,
+      .ex4-scope button:not(:disabled):active {
+        transform: none !important;
       }
     }
   </style>
@@ -169,6 +185,9 @@
           </button>
         </div>
       </div>
+      <div class="h-1 w-full bg-slate-200/80 overflow-hidden" aria-hidden="true">
+        <div id="ex4-top-progress" class="h-full bg-rocva transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
     </header>
 
     <!-- Main Workspace -->
@@ -207,13 +226,16 @@
         id="ex4-completion"
         data-role="completion-panel"
         hidden
-        class="hidden rounded-xl border-2 border-emerald-600 bg-emerald-50 p-4 sm:p-5 shadow-sm"
+        class="hidden rounded-xl border-2 border-emerald-600 bg-emerald-50 p-4 sm:p-5 shadow-sm space-y-3"
       >
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="space-y-1">
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">
-              BIM-Coördinatie &amp; W-Installatietekening Vrijgegeven
-            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                BIM-Coördinatie &amp; W-Installatietekening Vrijgegeven
+              </p>
+              <span id="ex4-mastery-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white">★★★ Vakmanschap</span>
+            </div>
             <h2 class="text-lg font-bold text-emerald-950">
               Uitstekend gecoördineerd! Alle clashes, NEN 3215-afschot, Ø200 sparing en ISO 10628-2 P&amp;ID-appendages zijn normconform opgelost.
             </h2>
@@ -229,18 +251,78 @@
             Opnieuw oefenen
           </button>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-emerald-200/80 text-xs text-emerald-950">
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">BIM-Coördinatie · Bouw / E / W</strong>
+            Respecteer draagconstructies (nooit zomaar boren in betonbalk), scheid E-kabelgoot van vocht en isoleer KW/WW tegen legionella (&lt;25 °C).
+          </div>
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">NEN 3215 · Afschot &amp; Sparing</strong>
+            Binnenriolering PVC Ø110 op 5–10 mm/m (0,5%–1,0%) afschot; sparing inclusief mantelbuis &amp; speling nauwkeurig op maat Ø200 mm.
+          </div>
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">ISO 10628-2 · P&amp;ID Appendages</strong>
+            Vóór pomp: handafsluiter; perszijde pomp: keerklep/terugslagklep (NEN 1006); hoogste punt: automatische ontluchter.
+          </div>
+        </div>
       </section>
 
-      <!-- Feedback Live Region -->
-      <div
-        id="ex4-feedback"
-        data-role="feedback"
-        role="status"
-        aria-live="polite"
-        data-tone="neutral"
-        class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-relaxed shadow-sm"
-      >
-        <strong>Stap 1:</strong> Bekijk de BIM-doorsnede, plattegrond en het schachtdetail. Schakel desgewenst de disciplines (Bouw, E, W) aan of uit, tik op <strong>CLASH 1, 2 of 3</strong> in de tekening en kies de juiste normconforme oplossing.
+      <!-- Feedback Live Region + Progressive Vakcoach Hint Coach -->
+      <div class="space-y-2">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-start gap-2">
+          <div
+            id="ex4-feedback"
+            data-role="feedback"
+            role="status"
+            aria-live="polite"
+            data-tone="neutral"
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors"
+          >
+            <strong>Stap 1:</strong> Bekijk de BIM-doorsnede, plattegrond en het schachtdetail. Schakel desgewenst de disciplines (Bouw, E, W) aan of uit, tik op <strong>CLASH 1, 2 of 3</strong> in de tekening en kies de juiste normconforme oplossing.
+          </div>
+          <button
+            type="button"
+            id="ex4-hint-btn"
+            data-role="hint-btn"
+            aria-expanded="false"
+            aria-controls="ex4-hint-panel"
+            class="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 shrink-0 transition"
+          >
+            <span aria-hidden="true">💡</span>
+            <span>Vakcoach tip</span>
+          </button>
+        </div>
+        <div
+          id="ex4-hint-panel"
+          data-role="hint-panel"
+          hidden
+          class="hidden rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-sm text-amber-950 shadow-sm space-y-2"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-200/90 text-amber-950 uppercase tracking-wide">Vakcoach</span>
+              <span id="ex4-hint-badge" class="text-xs font-bold text-amber-800">Tip 1 van 2 · Denkrichting</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="ex4-hint-more-btn"
+                class="min-h-[44px] px-3 py-2 rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-xs font-semibold text-amber-950 transition"
+              >
+                Toon normcheck (2/2) →
+              </button>
+              <button
+                type="button"
+                id="ex4-hint-close-btn"
+                aria-label="Sluit tip"
+                class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900 hover:bg-amber-100 transition"
+              >
+                Sluiten
+              </button>
+            </div>
+          </div>
+          <p id="ex4-hint-text" class="leading-relaxed text-sm"></p>
+        </div>
       </div>
 
       <!-- Main Workspace Grid -->
@@ -248,7 +330,7 @@
         <!-- Primary Column (lg:col-span-8) -->
         <div class="lg:col-span-8 space-y-4">
           <!-- PHASE 1 PANEL: Multi-Discipline BIM Drawing -->
-          <section id="ex4-phase-1" data-phase-panel="1" class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 space-y-3">
+          <section id="ex4-phase-1" data-phase-panel="1" class="ex4-studio-sheet bg-white rounded-xl border border-slate-200 p-3.5 space-y-3">
             <!-- Discipline Layer Toggle Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <span class="text-xs font-bold uppercase tracking-wide text-slate-600">BIM-disciplinelagen:</span>
@@ -599,7 +681,7 @@
           <!-- PHASE 2 PANEL: 3 Sequential Cards (Afschot, Sparingstekening, P&ID) -->
           <section id="ex4-phase-2" data-phase-panel="2" hidden class="hidden space-y-4">
             <!-- CARD 2A: NEN 3215 Afschot binnenriolering -->
-            <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <article class="ex4-studio-sheet bg-white rounded-xl border border-slate-200 p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 class="text-sm font-bold text-antraciet">
@@ -714,7 +796,7 @@
             </article>
 
             <!-- CARD 2B: Sparingstekening -->
-            <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <article class="ex4-studio-sheet bg-white rounded-xl border border-slate-200 p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 class="text-sm font-bold text-antraciet">
@@ -820,7 +902,7 @@
             </article>
 
             <!-- CARD 2C: P&ID Appendages (ISO 10628-2) -->
-            <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <article class="ex4-studio-sheet bg-white rounded-xl border border-slate-200 p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 class="text-sm font-bold text-antraciet">
@@ -1312,6 +1394,8 @@
         return {
           activePhase: 1,
           errors: 0,
+          hintsUsed: 0,
+          hintLevel: 0,
           layers: { bouw: true, e: true, w: true },
           selectedClash: 1,
           clashesFixed: { 1: false, 2: false, 3: false },
@@ -1343,7 +1427,7 @@
         var fb = $('[data-role="feedback"]');
         if (!fb) return;
         fb.setAttribute('data-tone', tone);
-        fb.className = 'rounded-xl border px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors';
+        fb.className = 'flex-1 rounded-xl border px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors';
         if (tone === 'success') {
           fb.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-950');
         } else if (tone === 'error') {
@@ -1354,6 +1438,96 @@
           fb.classList.add('border-slate-300', 'bg-white', 'text-antraciet');
         }
         fb.innerHTML = html;
+      }
+
+      /* --- Progressive 2-Step Vakcoach Hint Coach --- */
+      function getContextualHint() {
+        if (state.completed) {
+          return {
+            l1: 'Het hele Bouw/E/W-coördinatiemodel is foutloos vrijgegeven! Controleer desgewenst nog één keer de laagweergaven en P&ID-volgorde.',
+            l2: 'Volledige normcheck behaald: BIM-clashes 1–3 opgelost (NEN 1006 / ISSO 55 / BBL), afschot 5–10 mm/m (NEN 3215), sparing Ø200 mm en P&ID-appendages (ISO 10628-2).'
+          };
+        }
+        if (state.activePhase === 1) {
+          var cid = state.selectedClash;
+          if (state.clashesFixed[cid]) {
+            var openClash = [1, 2, 3].find(function (k) { return !state.clashesFixed[k]; });
+            if (openClash) cid = openClash;
+          }
+          if (cid === 1 && !state.clashesFixed[1]) {
+            return {
+              l1: 'Clash 1 (schacht): Koud drinkwater (KW) loopt boven warm tapwater/CV (WW/CV). Welke kant gaat opstijgende convectiewarmte op, en wat is de maximale koudwatertemperatuur tegen legionella?',
+              l2: 'Normcheck NEN 1006 / WB 3.1 art. 3.1.8 / ISSO 55: Leg KW altijd ONDER de WW/CV-leiding met thermische scheiding (≥ 150 mm) én isolatie om WW/CV, zodat drinkwater onder 25 °C blijft.'
+            };
+          }
+          if (cid === 2 && !state.clashesFixed[2]) {
+            return {
+              l1: 'Clash 2 (plafondzone): Het rechthoekige HVAC-luchtkanaal en de E-kabelgoot kruisen op dezelfde hoogte. Welk systeem is maatgevend en hoe blijft de kabelgoot veilig ondersteund?',
+              l2: 'Normcheck BIM-coördinatie / NEN 1010: Vernauw nooit een luchtkanaal en leg kabels nooit los. Verlaag de E-kabelgoot netjes onder het luchtkanaal door met vrije werkruimte boven het verlaagd plafond.'
+            };
+          }
+          if (cid === 3 && !state.clashesFixed[3]) {
+            return {
+              l1: 'Clash 3 (betonbalk): De rode CV-aftakleiding snijdt dwars door de onderwapening van de dragende betonbalk. Mag een installateur daar doorheen boren of zagen?',
+              l2: 'Normcheck BBL (v/h Bouwbesluit) / constructieve veiligheid: Boor of zaag NOOIT in een dragende betonbalk (trekzone-hoofdwapening). Leid de CV-aftakleiding onder de dragende betonbalk door binnen het verlaagd plafond.'
+            };
+          }
+          return {
+            l1: 'Alle 3 BIM-clashes zijn opgelost! Klik op "Stap 2: Afschot, Sparing & P&ID" om verder te gaan met de detailuitwerking.',
+            l2: 'In Stap 2 stel je het NEN 3215 afschot (5–10 mm/m), de sparingsmaat (Ø200 mm) en de 3 ISO 10628-2 P&ID-appendages in.'
+          };
+        }
+        if (!state.slopeDone) {
+          return {
+            l1: 'Stap 2A (Afschot): Bij te vlak afschot (<5 mm/m) blijven vaste delen achter; bij te steil afschot (>10 mm/m) loopt water te snel vooruit. Welk bereik in mm/m hoort bij 0,5%–1,0%?',
+            l2: 'Normcheck NEN 3215: Kies een afschot tussen 5 en 10 mm/m (bijv. 7,5 mm/m geeft Δh = 30 mm over 4,0 m). Let op: vul mm/m in, geen %!'
+          };
+        }
+        if (!state.sparingDone) {
+          return {
+            l1: 'Stap 2B (Sparingstekening): Let op het woord "rondom"! Zowel de isolatie (20 mm) als de montage-/brandmanchetruimte (25 mm) zitten aan beide kanten van de Ø110 mm buis.',
+            l2: 'Normcheck sparing: Buis Ø110 + 2×20 mm isolatie + 2×25 mm montage-/brandmanchetruimte = 110 + 40 + 50 = Ø200 mm. Vul 200 in.'
+          };
+        }
+        return {
+          l1: 'Stap 2C (P&ID): Denk aan de volgorde bij een pompcircuit — eerst kunnen afsluiten voor onderhoud, direct ná de pomp terugstroming voorkomen, en lucht laten ontsnappen op het hoogste punt.',
+          l2: 'Normcheck ISO 10628-2 / NEN 1006: Pos. 1 (vóór pomp) = Afsluiter; Pos. 2 (perszijde pomp) = Terugslagklep (keerklep); Pos. 3 (hoogste punt) = Automatische ontluchter.'
+        };
+      }
+
+      function closeHint() {
+        state.hintLevel = 0;
+        renderHintUI();
+      }
+
+      function renderHintUI() {
+        var btn = $('#ex4-hint-btn');
+        var panel = $('#ex4-hint-panel');
+        var badge = $('#ex4-hint-badge');
+        var text = $('#ex4-hint-text');
+        var moreBtn = $('#ex4-hint-more-btn');
+        if (!btn || !panel || !badge || !text || !moreBtn) return;
+        if (state.hintLevel === 0) {
+          panel.hidden = true;
+          panel.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        var hint = getContextualHint();
+        panel.hidden = false;
+        panel.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (state.hintLevel === 1) {
+          badge.textContent = 'Tip 1 van 2 · Denkrichting';
+          text.textContent = hint.l1;
+          moreBtn.hidden = false;
+          moreBtn.classList.remove('hidden');
+        } else {
+          badge.textContent = 'Tip 2 van 2 · Normcheck';
+          text.textContent = hint.l2;
+          moreBtn.hidden = true;
+          moreBtn.classList.add('hidden');
+        }
       }
 
       function incrementError() {
@@ -1446,6 +1620,12 @@
         var ratio = $('#ex4-checklist-ratio');
         if (ratio) ratio.textContent = doneTotal + ' / 6';
 
+        var topBar = $('#ex4-top-progress');
+        if (topBar) {
+          topBar.style.width = Math.round((doneTotal / 6) * 100) + '%';
+          topBar.style.backgroundColor = doneTotal === 6 ? '#059669' : '#ED1A3B';
+        }
+
         var wasCompleted = state.completed;
         state.completed = doneTotal === 6;
         var compPanel = $('[data-role="completion-panel"]');
@@ -1453,9 +1633,23 @@
           if (state.completed) {
             compPanel.hidden = false;
             compPanel.classList.remove('hidden');
+            var badge = $('#ex4-mastery-badge');
+            if (badge) {
+              if (state.errors === 0 && state.hintsUsed === 0) {
+                badge.textContent = '★★★ Vakmanschap';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white';
+              } else if (state.errors <= 3) {
+                badge.textContent = '★★☆ Goed beheerst';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+              } else {
+                badge.textContent = '★☆☆ Voltooid · Nog 1× oefenen';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white';
+              }
+            }
             var sum = $('#ex4-completion-summary');
             if (sum) {
-              sum.textContent = 'Alle 3 BIM-clashes, het NEN 3215 afschot, de Ø200 sparingstekening en alle 3 ISO 10628-2 P&ID-appendages zijn goedgekeurd met ' + state.errors + (state.errors === 1 ? ' fout.' : ' fouten.');
+              var hintNote = state.hintsUsed > 0 ? (' en ' + state.hintsUsed + (state.hintsUsed === 1 ? ' Vakcoach-tip' : ' Vakcoach-tips')) : '';
+              sum.textContent = 'Alle 3 BIM-clashes, het NEN 3215 afschot, de Ø200 sparingstekening en alle 3 ISO 10628-2 P&ID-appendages zijn goedgekeurd met ' + state.errors + (state.errors === 1 ? ' fout' : ' fouten') + hintNote + '.';
             }
             if (!wasCompleted) sound.play('complete');
           } else {
@@ -1839,11 +2033,13 @@
         renderSparingSvg();
         renderPid();
         updateChecklist();
+        if (state.hintLevel > 0) renderHintUI();
       }
 
       /* --- Event Handlers --- */
       function switchPhase(phaseNum) {
         state.activePhase = phaseNum;
+        closeHint();
         sound.play('select');
         renderTabsAndPhases();
       }
@@ -1865,6 +2061,7 @@
           setFeedback('info', '<strong>Geselecteerd: ' + clash.title + '</strong> — Kies de normconforme oplossing in de BIM Clash-Inspector rechts.');
         }
         renderClashInspector();
+        if (state.hintLevel > 0) renderHintUI();
       }
 
       function handleClashChoice(cid, opt) {
@@ -2104,6 +2301,7 @@
       function resetExercise() {
         clearClashLockout();
         state = createInitialState();
+        closeHint();
         var errEl = $('[data-role="error-count"]');
         if (errEl) errEl.textContent = '0';
         var slopeSlider = $('#ex4-slope-slider');
@@ -2145,6 +2343,56 @@
         /* Reset buttons */
         $('[data-role="reset-btn"]').addEventListener('click', resetExercise);
         $('#ex4-completion-reset').addEventListener('click', resetExercise);
+
+        /* Vakcoach 2-Step Hint Coach */
+        var hintBtn = $('#ex4-hint-btn');
+        if (hintBtn) {
+          hintBtn.addEventListener('click', function () {
+            if (state.hintLevel === 0) {
+              state.hintLevel = 1;
+              state.hintsUsed += 1;
+            } else {
+              state.hintLevel = 0;
+            }
+            sound.play('select');
+            renderHintUI();
+          });
+        }
+        var hintMoreBtn = $('#ex4-hint-more-btn');
+        if (hintMoreBtn) {
+          hintMoreBtn.addEventListener('click', function () {
+            if (state.hintLevel < 2) {
+              state.hintLevel = 2;
+              state.hintsUsed += 1;
+            }
+            sound.play('select');
+            renderHintUI();
+          });
+        }
+        var hintCloseBtn = $('#ex4-hint-close-btn');
+        if (hintCloseBtn) {
+          hintCloseBtn.addEventListener('click', function () {
+            closeHint();
+          });
+        }
+
+        /* Scoped Escape key: close hint and deselect active P&ID appendage tool */
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          if (root.closest && root.closest('[hidden]')) return;
+          var changed = false;
+          if (state.hintLevel > 0) {
+            closeHint();
+            changed = true;
+          }
+          if (state.activePhase === 2 && state.selectedPidTool) {
+            state.selectedPidTool = null;
+            renderPid();
+            setFeedback('neutral', 'Selectie opgeheven. Kies een P&amp;ID-appendage om verder te gaan.');
+            changed = true;
+          }
+          if (changed) sound.play('select');
+        });
 
         /* Phase tabs & Step 1->2 CTA */
         $('#ex4-tab-1').addEventListener('click', function () { switchPhase(1); });

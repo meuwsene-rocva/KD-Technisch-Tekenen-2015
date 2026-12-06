@@ -193,6 +193,28 @@
       background-color: #FEF2F2 !important;
       color: #991B1B !important;
     }
+    .ex5-scope .ex5-studio-sheet {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 22px -6px rgba(15, 23, 42, 0.09);
+    }
+    .ex5-scope button:not(:disabled) {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ex5-scope button:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    .ex5-scope button:not(:disabled):active {
+      transform: translateY(0) scale(0.985);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ex5-scope .ex5-shake,
+      .ex5-scope .ex5-slot-ready {
+        animation: none !important;
+      }
+      .ex5-scope button:not(:disabled):hover,
+      .ex5-scope button:not(:disabled):active {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#F4F5F7] text-[#1B1918] antialiased">
@@ -248,6 +270,9 @@
           </button>
         </div>
       </div>
+      <div class="h-1 w-full bg-slate-200/80 overflow-hidden" aria-hidden="true">
+        <div id="ex5-top-progress" class="h-full bg-[#ED1A3B] transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
     </header>
 
     <!-- Main Workspace -->
@@ -298,20 +323,66 @@
         </div>
       </section>
 
-      <!-- Always-Visible Live Normative Feedback Banner -->
-      <section
-        id="ex5-feedback"
-        data-role="feedback"
-        role="status"
-        aria-live="polite"
-        data-tone="neutral"
-        class="rounded-xl border-2 px-4 py-3 shadow-sm transition flex items-start gap-3"
-      >
-        <span id="ex5-feedback-badge" class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-slate-200 text-slate-800 shrink-0 mt-0.5">Info</span>
-        <p id="ex5-feedback-text" class="text-sm sm:text-base leading-snug">
-          Start met <strong>Stap 1</strong>: tik een positienummer (1 t/m 6) aan in het ballonnenpalet en tik daarna op de bijbehorende lege ballon op de samenstellingstekening. Let op stip (●) in vlak vs. pijl (→) op rand.
-        </p>
-      </section>
+      <!-- Always-Visible Live Normative Feedback Banner + Vakcoach Hint Coach -->
+      <div class="space-y-2">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-start gap-2">
+          <section
+            id="ex5-feedback"
+            data-role="feedback"
+            role="status"
+            aria-live="polite"
+            data-tone="neutral"
+            class="flex-1 rounded-xl border-2 px-4 py-3 shadow-sm transition flex items-start gap-3"
+          >
+            <span id="ex5-feedback-badge" class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-slate-200 text-slate-800 shrink-0 mt-0.5">Info</span>
+            <p id="ex5-feedback-text" class="text-sm sm:text-base leading-snug">
+              Start met <strong>Stap 1</strong>: tik een positienummer (1 t/m 6) aan in het ballonnenpalet en tik daarna op de bijbehorende lege ballon op de samenstellingstekening. Let op stip (●) in vlak vs. pijl (→) op rand.
+            </p>
+          </section>
+          <button
+            type="button"
+            id="ex5-hint-btn"
+            data-role="hint-btn"
+            aria-expanded="false"
+            aria-controls="ex5-hint-panel"
+            class="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 shrink-0 transition"
+          >
+            <span aria-hidden="true">💡</span>
+            <span>Vakcoach tip</span>
+          </button>
+        </div>
+        <div
+          id="ex5-hint-panel"
+          data-role="hint-panel"
+          hidden
+          class="hidden rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-sm text-amber-950 shadow-sm space-y-2"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-200/90 text-amber-950 uppercase tracking-wide">Vakcoach</span>
+              <span id="ex5-hint-badge" class="text-xs font-bold text-amber-800">Tip 1 van 2 · Denkrichting</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="ex5-hint-more-btn"
+                class="min-h-[44px] px-3 py-2 rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-xs font-semibold text-amber-950 transition"
+              >
+                Toon normcheck (2/2) →
+              </button>
+              <button
+                type="button"
+                id="ex5-hint-close-btn"
+                aria-label="Sluit tip"
+                class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900 hover:bg-amber-100 transition"
+              >
+                Sluiten
+              </button>
+            </div>
+          </div>
+          <p id="ex5-hint-text" class="leading-relaxed text-sm"></p>
+        </div>
+      </div>
 
       <!-- Completion Panel (Hidden until all 4 checklist items are completed) -->
       <section
@@ -321,8 +392,11 @@
         class="rounded-xl border-2 border-emerald-600 bg-emerald-50 p-5 shadow-sm space-y-3"
       >
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Oefening 5 Voltooid · Vrijgegeven voor Werkplaats &amp; Inkoop</p>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Oefening 5 Voltooid · Vrijgegeven voor Werkplaats &amp; Inkoop</p>
+              <span id="ex5-mastery-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white">★★★ Vakmanschap</span>
+            </div>
             <h2 class="text-lg sm:text-xl font-bold text-emerald-950">Samenstellingstekening, stuklijst (BOM) en bestelbon zijn normconform!</h2>
           </div>
           <button
@@ -336,10 +410,24 @@
         <p id="ex5-completion-summary" class="text-sm text-emerald-900 leading-relaxed">
           Alle 6 positienummers (NEN-EN-ISO 6433 / ISO 128-22), de bruto zaaglengtes (totaal 1720 mm kokerprofiel voor Pos. 1), galvanisch veilige materiaalkoppelingen (S235JR gecoat + RVS 304 / 1.4301 in de natte zone + M10×35 ISO 4017 - 8.8 en ISO 7089 - 10 uitsluitend op gecoat staal) en de bestelboncontrole conform Machinerichtlijn 2006/42/EG (opvolger (EU) 2023/1230 per 20 jan. 2027) zijn succesvol afgerond.
         </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-emerald-200/80 text-xs text-emerald-950">
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">ISO 6433 / 128-22 · Ballonnen</strong>
+            Identieke onderdelen delen één positienummer; massief vlak krijgt stip (●), dunne rand/bout krijgt gesloten pijl (→).
+          </div>
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">ISO 7573 · Bruto zaagmaten</strong>
+            Bestel altijd bruto lengte inclusief zaag-/draaitoeslag (4×430 = 1720 mm, 2×145 mm, 1×290 mm) om afkeur te voorkomen.
+          </div>
+          <div class="bg-white/75 rounded-lg p-2.5 border border-emerald-200">
+            <strong class="block text-emerald-800 mb-0.5">EN 10025 · 2006/42/EG · Inkoop</strong>
+            Kostenbewust S235JR gecoat voor frame, RVS 304 voor natte lageras, en voldraad ISO 4017 - 8.8 + ISO 7089 - 10 voor veilige klemming.
+          </div>
+        </div>
       </section>
 
       <!-- STEP 1: Interactive A3 Assembly Drawing & Balloons -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+      <section class="ex5-studio-sheet bg-white rounded-xl border border-slate-200 p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-[#1B1918]">
@@ -1235,6 +1323,8 @@
 
       const state = {
         errorCount: 0,
+        hintsUsed: 0,
+        hintLevel: 0,
         selectedPos: null,
         placed: {},
         placedAt: {},
@@ -1463,8 +1553,106 @@
         };
       }
 
+      function getContextualHint() {
+        if (state.placedCount === 6 && state.zaaglengtesDone && state.materialenDone && state.bestelbonDone) {
+          return {
+            l1: 'Werkorder #WO-2026-408 is volledig goedgekeurd! Controleer desgewenst nog één keer de samenhang tussen ballonnen, stuklijst en bestelbon.',
+            l2: 'Alle 4 controles behaald: 6 ISO 6433 ballonnen (stip in vlak, pijl op rand), bruto zaagmaten (4×430, 2×145, 1×290), S235JR gecoat + RVS 304 + ISO 4017-8.8 + ISO 7089-10, en 6/6 bestelbonregels vrijgegeven.'
+          };
+        }
+        if (state.placedCount < 6) {
+          var posHints = {
+            1: {
+              l1: 'Pos. 1 is het gelaste transportframe (koker 40×40×3). Kijk waar een aanwijslijn met een stip (●) eindigt in het brede kokerprofiel onderin.',
+              l2: 'Normcheck ISO 6433 / ISO 128-22: Pos. 1 wijst met een gevulde stip (●) in het massieve kokerprofiel van het gelaste transportframe.'
+            },
+            2: {
+              l1: 'Pos. 2 is de montagebeugel / lagerstoel (2 identieke beugels). Identieke onderdelen krijgen één gezamenlijk positienummer met een stip (●) in het vlak.',
+              l2: 'Normcheck ISO 6433: Pos. 2 wijst met een stip (●) naar een van de gelaste/gemonteerde lagerstoel-montagebeugels aan weerszijden van de rol.'
+            },
+            3: {
+              l1: 'Pos. 3 is de centrale looprol-as met spatschermkraag. Volgens ISO 128-50 worden assen in langsdoorsnede niet gearceerd en krijgen ze een stip (●).',
+              l2: 'Normcheck ISO 128-22: Pos. 3 wijst met een stip (●) midden in de horizontale, ongearceerde looprol-as (Ø20 h6).'
+            },
+            4: {
+              l1: 'Pos. 4 is de gelagerde looprol (Ø100×160 met kogellager 6204-2RS) rondom de as. Zoek de stip (●) in het looprol-lichaam.',
+              l2: 'Normcheck ISO 6433: Pos. 4 wijst met een stip (●) in de gelagerde looprolsectie rondom de as.'
+            },
+            5: {
+              l1: 'Pos. 5 is een zeskantbout M10×35. Kleine/dunne bevestigers krijgen geen stip in een vlak, maar een gesloten pijl (→) op de rand van de boutkop.',
+              l2: 'Normcheck ISO 128-22: Pos. 5 hoort bij de ballon met pijl (→) direct op de zeskant-boutkop bovenop de montagebeugel.'
+            },
+            6: {
+              l1: 'Pos. 6 is de vlakke sluitring (2 mm dik) direct onder de boutkop. Omdat 2 mm te dun is voor een stip, eindigt de lijn met een pijl (→) op de rand.',
+              l2: 'Normcheck ISO 128-22: Pos. 6 hoort bij de ballon met pijl (→) direct op de 2 mm dikke sluitring tussen boutkop en beugel.'
+            }
+          };
+          if (state.selectedPos && posHints[state.selectedPos]) return posHints[state.selectedPos];
+          for (var p = 1; p <= 6; p += 1) {
+            if (!state.placed[p]) return posHints[p];
+          }
+        }
+        if (!state.zaaglengtesDone) {
+          return {
+            l1: 'Stap 2A (Aantallen & Bruto zaagmaten): Tel het aantal delen op het hele frame (vierkant = 4 kokers, 2 beugels, 2 bouten+ringen per beugel) en tel steeds de zaag-/draaitoeslag bij de netto maat op.',
+            l2: 'Normcheck ISO 7573: Pos. 1 = 4 st × 430 mm (420+10, totaal 1720 mm); Pos. 2 = 2 st × 145 mm (140+5); Pos. 3 = 1 st × 290 mm (280+10); Pos. 5 = 4 st; Pos. 6 = 4 st.'
+          };
+        }
+        if (!state.materialenDone) {
+          return {
+            l1: 'Stap 2B (Materialen & Normdelen): Denk aan corrosie én kosten in de vochtige afspuitzone — RVS 316 voor het hele frame is te duur, blank staal roest, en bij 12 mm klemhoogte moet een bout volledig schroefdraad én sterkteklasse 8.8 hebben.',
+            l2: 'Normcheck EN 10025 / EN 10088 / ISO 4017 & 7089: Frame = S235JR (gecoat); Looprol-as = RVS 304 / 1.4301; Bout = M10×35 ISO 4017 - 8.8 (voldraad); Sluitring = ISO 7089 - 10.'
+          };
+        }
+        return {
+          l1: 'Stap 2C (Bestelbon): Vergelijk elke regel nauwkeurig met je goedgekeurde stuklijst op bruto lengte, corrosiebestendig materiaal in de natte zone, aantallen én boutsterkteklasse (2006/42/EG).',
+          l2: 'Normcheck bestelbon: Regels 2, 4 en 6 kloppen. Corrigeer Regel 1 (L_bruto = 430 mm i.p.v. 420), Regel 3 (RVS 304 i.p.v. blank S235JR) en Regel 5 (4× M10×35 ISO 4017 - 8.8 i.p.v. 2× 4.6).'
+        };
+      }
+
+      function closeHint() {
+        state.hintLevel = 0;
+        renderHintUI();
+      }
+
+      function renderHintUI() {
+        const btn = q('#ex5-hint-btn');
+        const panel = q('#ex5-hint-panel');
+        const badge = q('#ex5-hint-badge');
+        const text = q('#ex5-hint-text');
+        const moreBtn = q('#ex5-hint-more-btn');
+        if (!btn || !panel || !badge || !text || !moreBtn) return;
+        if (state.hintLevel === 0) {
+          panel.hidden = true;
+          panel.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        const hint = getContextualHint();
+        panel.hidden = false;
+        panel.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (state.hintLevel === 1) {
+          badge.textContent = 'Tip 1 van 2 · Denkrichting';
+          text.textContent = hint.l1;
+          moreBtn.hidden = false;
+          moreBtn.classList.remove('hidden');
+        } else {
+          badge.textContent = 'Tip 2 van 2 · Normcheck';
+          text.textContent = hint.l2;
+          moreBtn.hidden = true;
+          moreBtn.classList.add('hidden');
+        }
+      }
+
       function emitProgress() {
         const detail = getProgress();
+        const topBar = q('#ex5-top-progress');
+        if (topBar) {
+          topBar.style.width = detail.percent + '%';
+          topBar.style.backgroundColor = detail.completed ? '#059669' : '#ED1A3B';
+        }
+        if (state.hintLevel > 0) renderHintUI();
         root.dispatchEvent(new CustomEvent('exercise:progress', { bubbles: true, detail }));
         root.dispatchEvent(new CustomEvent('exercise-progress', { bubbles: true, detail }));
       }
@@ -1480,11 +1668,26 @@
         emitProgress();
         if (progress.completed) {
           completionPanel.hidden = false;
+          const badge = q('#ex5-mastery-badge');
+          if (badge) {
+            if (state.errorCount === 0 && state.hintsUsed === 0) {
+              badge.textContent = '★★★ Vakmanschap';
+              badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white';
+            } else if (state.errorCount <= 3) {
+              badge.textContent = '★★☆ Goed beheerst';
+              badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+            } else {
+              badge.textContent = '★☆☆ Voltooid · Nog 1× oefenen';
+              badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white';
+            }
+          }
+          const hintNote = state.hintsUsed > 0 ? (' en ' + state.hintsUsed + (state.hintsUsed === 1 ? ' Vakcoach-tip' : ' Vakcoach-tips')) : '';
           completionSummaryEl.textContent =
             'Uitstekend gewerkt! Je hebt alle 4 onderdelen van werkorder #WO-2026-408 afgerond met ' +
             state.errorCount +
             ' fout' +
             (state.errorCount === 1 ? '' : 'en') +
+            hintNote +
             '. Alle 6 positienummers (NEN-EN-ISO 6433 / ISO 128-22), bruto zaaglengtes (totaal 1720 mm kokerprofiel Pos. 1), galvanisch veilige materiaalkeuzes (S235JR gecoat + RVS 304 / 1.4301 in de natte zone + M10×35 ISO 4017 - 8.8 en ISO 7089 - 10 uitsluitend op gecoat staal) en de bestelboncontrole conform Machinerichtlijn 2006/42/EG (opvolger (EU) 2023/1230 per 20 jan. 2027) zijn goedgekeurd.';
           sound.playComplete();
         }
@@ -1513,6 +1716,7 @@
         } else {
           setFeedback('neutral', 'Selectie opgeheven. Kies een positienummer (1 t/m 6) in het ballonnenpalet.');
         }
+        if (state.hintLevel > 0) renderHintUI();
       }
 
       qa('[data-role="balloon-token"]').forEach((btn) => {
@@ -1959,6 +2163,9 @@
       function resetExercise() {
         clearAllTimers();
         state.errorCount = 0;
+        state.hintsUsed = 0;
+        state.hintLevel = 0;
+        closeHint();
         state.selectedPos = null;
         state.placed = {};
         state.placedAt = {};
@@ -2083,6 +2290,51 @@
 
       if (resetBtn) resetBtn.addEventListener('click', resetExercise);
       if (completeResetBtn) completeResetBtn.addEventListener('click', resetExercise);
+
+      const hintBtn = q('#ex5-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          if (state.hintLevel === 0) {
+            state.hintLevel = 1;
+            state.hintsUsed += 1;
+          } else {
+            state.hintLevel = 0;
+          }
+          renderHintUI();
+        });
+      }
+      const hintMoreBtn = q('#ex5-hint-more-btn');
+      if (hintMoreBtn) {
+        hintMoreBtn.addEventListener('click', () => {
+          if (state.hintLevel < 2) {
+            state.hintLevel = 2;
+            state.hintsUsed += 1;
+          }
+          renderHintUI();
+        });
+      }
+      const hintCloseBtn = q('#ex5-hint-close-btn');
+      if (hintCloseBtn) {
+        hintCloseBtn.addEventListener('click', () => {
+          closeHint();
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (root.closest && root.closest('[hidden]')) return;
+        if (state.hintLevel > 0) {
+          closeHint();
+        }
+        if (state.selectedPos !== null) {
+          state.selectedPos = null;
+          qa('[data-role="balloon-token"]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', 'false');
+          });
+          updateBalloonReadyState();
+          setFeedback('neutral', 'Selectie opgeheven. Kies een positienummer (1 t/m 6) in het ballonnenpalet.');
+        }
+      });
 
       root.__exerciseApi = {
         reset: resetExercise,

@@ -127,6 +127,49 @@
       stroke: #ED1A3B !important;
       stroke-width: 3.2;
     }
+
+    /* Tekenkamer Studio polish & micro-animations */
+    .ex1-scope .ex1-studio-sheet {
+      box-shadow: 0 6px 20px -6px rgba(27, 25, 24, 0.12), 0 1px 3px rgba(27, 25, 24, 0.06);
+    }
+    .ex1-scope button[data-interactive="true"]:not(:disabled) {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .ex1-scope button[data-interactive="true"]:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    .ex1-scope button[data-interactive="true"]:not(:disabled):active {
+      transform: translateY(0) scale(0.985);
+    }
+    @keyframes ex1-beacon-kf {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.45; }
+    }
+    .ex1-scope .ex1-tb-cell.ex1-active rect.ex1-tb-bg,
+    .ex1-scope .ex1-slot.ex1-slot-ready rect.ex1-slot-box {
+      animation: ex1-beacon-kf 1.7s ease-in-out infinite;
+    }
+    @keyframes ex1-pop-kf {
+      0% { opacity: 0.35; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .ex1-scope .ex1-pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ex1-pop-kf 0.24s ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ex1-scope .ex1-tb-cell.ex1-active rect.ex1-tb-bg,
+      .ex1-scope .ex1-slot.ex1-slot-ready rect.ex1-slot-box,
+      .ex1-scope .ex1-pop,
+      .ex1-scope .ex1-shake {
+        animation: none !important;
+      }
+      .ex1-scope button[data-interactive="true"]:not(:disabled):hover,
+      .ex1-scope button[data-interactive="true"]:not(:disabled):active {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#F4F5F7] text-[#1B1918] antialiased">
@@ -203,6 +246,10 @@
           </button>
         </div>
       </div>
+      <!-- Live 3px Header Progress Rail -->
+      <div class="w-full h-1 bg-slate-200 overflow-hidden" aria-hidden="true">
+        <div id="ex1-top-progress" class="h-full bg-[#ED1A3B] transition-all duration-300" style="width: 0%;"></div>
+      </div>
     </header>
 
     <!-- Main Interactive Tekenkamer Workspace -->
@@ -243,17 +290,76 @@
         </div>
       </nav>
 
-      <!-- Live Normative Feedback Banner -->
+      <!-- Live Normative Feedback + 2-Traps Vakcoach-tip Bar -->
+      <div class="flex flex-col md:flex-row gap-2.5 items-stretch">
+        <div
+          id="ex1-feedback"
+          data-role="feedback"
+          role="status"
+          aria-live="polite"
+          data-tone="neutral"
+          class="flex-1 rounded-xl border border-l-4 px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        >
+          <div class="min-w-0">
+            <p id="ex1-feedback-title" class="font-bold"></p>
+            <p id="ex1-feedback-body" class="mt-0.5"></p>
+          </div>
+          <button
+            type="button"
+            id="ex1-next-step-cta"
+            data-interactive="true"
+            hidden
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ED1A3B] hover:bg-[#C81431] text-white font-bold text-xs sm:text-sm px-4 py-2.5 min-h-[44px] whitespace-nowrap shrink-0 shadow-sm"
+          >
+            <span id="ex1-next-step-label">Ga door naar Stap 2</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          id="ex1-hint-btn"
+          data-role="hint-btn"
+          data-interactive="true"
+          aria-expanded="false"
+          aria-controls="ex1-hint-panel"
+          class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-semibold text-sm px-4 py-2.5 min-h-[48px] shrink-0 shadow-sm whitespace-nowrap"
+        >
+          <span aria-hidden="true">💡</span>
+          <span id="ex1-hint-btn-label">Tip nodig?</span>
+          <span id="ex1-hint-counter" class="rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-950 tabular-nums">0/2</span>
+        </button>
+      </div>
+
+      <!-- Progressive 2-Step Vakcoach Hint Panel (Basis scaffolding) -->
       <div
-        id="ex1-feedback"
-        data-role="feedback"
-        role="status"
-        aria-live="polite"
-        data-tone="neutral"
-        class="rounded-xl border border-l-4 px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors"
+        id="ex1-hint-panel"
+        data-role="hint-panel"
+        hidden
+        class="rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-sm text-amber-950 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       >
-        <p id="ex1-feedback-title" class="font-bold"></p>
-        <p id="ex1-feedback-body" class="mt-0.5"></p>
+        <div class="min-w-0">
+          <p id="ex1-hint-heading" class="text-xs font-bold uppercase tracking-wider text-amber-900">Vakcoach · Tip 1 van 2 (Denkrichting)</p>
+          <p id="ex1-hint-text" class="mt-0.5 leading-relaxed"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="ex1-hint-more-btn"
+            data-interactive="true"
+            class="inline-flex items-center justify-center rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 font-semibold text-xs px-3 py-2 min-h-[44px] whitespace-nowrap"
+          >
+            Extra normcheck (2/2)
+          </button>
+          <button
+            type="button"
+            id="ex1-hint-close-btn"
+            data-interactive="true"
+            aria-label="Tip sluiten"
+            class="inline-flex items-center justify-center rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 font-bold text-xs px-3 py-2 min-h-[44px]"
+          >
+            Sluiten
+          </button>
+        </div>
       </div>
 
       <!-- Completion Panel (hidden until 10/10 done) -->
@@ -262,12 +368,15 @@
         data-role="completion-panel"
         hidden
         aria-label="Oefening voltooid"
-        class="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-4 sm:p-5 shadow-sm"
+        class="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-4 sm:p-5 shadow-sm space-y-3"
       >
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Oefening 1 voltooid — Vrijgave tekenkamer</p>
-            <h2 class="text-base sm:text-lg font-bold text-[#1B1918] mt-0.5">Uitstekend! De A3-werktekening voldoet aan alle NEN-/ISO-normen.</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Oefening 1 voltooid — Vrijgave tekenkamer</p>
+              <span id="ex1-mastery-badge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-emerald-700 text-white">★★★ Vakmanschap</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B1918] mt-1">Uitstekend! De A3-werktekening voldoet aan alle NEN-/ISO-normen.</h2>
             <p id="ex1-completion-summary" class="text-sm text-emerald-950 mt-1"></p>
           </div>
           <button
@@ -280,13 +389,27 @@
             Nog een keer oefenen
           </button>
         </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-emerald-200 text-xs text-emerald-950">
+          <div class="bg-white/80 rounded-lg border border-emerald-200 p-2.5">
+            <p class="font-bold text-emerald-900">B1-K1-W1 · Werkorder vertaald</p>
+            <p class="mt-0.5">Onderhoek (ISO 7200) foutloos gevuld met ISO 5455-schaal, S235JR en ISO 2768-mK.</p>
+          </div>
+          <div class="bg-white/80 rounded-lg border border-emerald-200 p-2.5">
+            <p class="font-bold text-emerald-900">NEN-ISO 5456-2 · Geen spiegelbeeld</p>
+            <p class="mt-0.5">Bovenaanzicht onder en linkerzijaanzicht rechts voorkomen kostbare maakfouten.</p>
+          </div>
+          <div class="bg-white/80 rounded-lg border border-emerald-200 p-2.5">
+            <p class="font-bold text-emerald-900">ISO 128-2 · Heldere lijnvoering</p>
+            <p class="mt-0.5">Zichtbare ribben (01.2), verborgen boringen (02.1) en hartlijn (04.1) normconform gescheiden.</p>
+          </div>
+        </div>
       </section>
 
       <!-- Main 12-Column Grid: Left = A3 Drawing Sheet, Right = Active Controls + Progress Checklist (splits at xl:1280px so 1024px landscape tablet stacks cleanly) -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <!-- LEFT COLUMN: A3 Tekenblad (7 cols on xl desktop) -->
         <div class="xl:col-span-7 space-y-4">
-          <section aria-label="A3 Tekenblad" class="bg-white rounded-xl border border-slate-200 shadow-sm p-2.5 sm:p-3">
+          <section aria-label="A3 Tekenblad" class="ex1-studio-sheet bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3">
             <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
               <div class="flex items-center gap-2">
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#ED1A3B]"></span>
@@ -996,7 +1119,9 @@
         viewsPlaced: { voor: false, boven: false, linkerzij: false },
         selectedLine: null,
         activeTool: null,
-        linesSolved: { L1: false, L2: false, L3: false, L4: false }
+        linesSolved: { L1: false, L2: false, L3: false, L4: false },
+        hintsUsed: 0,
+        hintLevel: 0
       };
       var tbAdvanceGuardUntil = 0;
       var tbAdvanceGuardIdx = -1;
@@ -1323,29 +1448,139 @@
         };
       }
 
+      function getEx1HintPair() {
+        if (getProgress().isComplete) {
+          return [
+            'Alle 10 normpunten zijn voltooid! Gebruik "Opnieuw" als je nog een keer wilt oefenen.',
+            'Controleer in de samenvatting hierboven wat je hebt aangetoond voor B1-K1-W1 en B1-K1-W2.'
+          ];
+        }
+        if (state.activeStep === 1) {
+          var f = state.activeTbField || 'schaal';
+          if (state.tbSolved[f]) {
+            var order = ['schaal', 'materiaal', 'tolerantie', 'projectie'];
+            for (var i = 0; i < order.length; i++) {
+              if (!state.tbSolved[order[i]]) { f = order[i]; break; }
+            }
+          }
+          var map1 = {
+            schaal: [
+              'Kijk in werkorder WO-2026-014 naar de afmetingen van de beugel (100 × 70 × 50 mm) en vergelijk die met een A3-blad (420 × 297 mm). Past het op ware grootte?',
+              'Normcheck ISO 5455: gebruik alleen aanbevolen schaalreeksen (1:1, 1:2, 1:5, 1:10). Schalen zoals 1:3 en 1:4 zijn niet toegestaan — kies hier 1:1 (ware grootte).'
+            ],
+            materiaal: [
+              'Lees de materiaalspecificatie uit werkorder WO-2026-014 (B1-K1-W1): om welke standaard constructiestaalsoort gaat het?',
+              'Normcheck EN 10025-2: S235JR is het voorgeschreven constructiestaal. RVS of aluminium zou strijdig zijn met de werkorder en onnodig duurder.'
+            ],
+            tolerantie: [
+              'Wanneer losse maten geen aparte tolerantie krijgen, geldt de algemene tolerantieklasse in de onderhoek. Controleer WO-2026-014.',
+              'Normcheck ISO 2768-mK: "m" staat voor middel (lengtematen) en "K" voor middelklasse vorm- en plaatstoleranties.'
+            ],
+            projectie: [
+              'In Nederland en Europa tekenen we volgens eerste-kwadrantprojectie (NEN-ISO 5456-2). Hoe staat de afgeknotte kegel t.o.v. de cirkels?',
+              'Normcheck NEN-ISO 5456-2: bij Europese projectie staat de afgeknotte kegel LINKS (met de smalle punt naar links/weg van de cirkels) en staan de concentrische cirkels RECHTS.'
+            ]
+          };
+          return map1[f] || map1.schaal;
+        }
+        if (state.activeStep === 2) {
+          return [
+            'Stel je bij Europese projectie (eerste kwadrant) voor dat je het werkstuk omrolt op het tekenblad: waar valt het bovenaanzicht en waar valt het linkerzijaanzicht?',
+            'Normcheck NEN-ISO 5456-2: Vooraanzicht (V) komt linksboven/midden; Bovenaanzicht (B) komt direct ONDER het vooraanzicht; Linkerzijaanzicht (L) komt RECHTS naast het vooraanzicht.'
+          ];
+        }
+        return [
+          'Kijk vanaf links (pijl L) op de 3D-montagebeugel: welke lijn zie je direct aan de buitenkant (zichtbare ribbe), welke lijnen liggen achter het metaal (doorlopende boring Ø20), en wat markeert het midden van het gat?',
+          'Normcheck ISO 128-2: zichtbare trapribbe L4 = 01.2 (dik doorgetrokken), verborgen boring L1 & L3 = 02.1 (dunne streepjeslijn), symmetrie/hartlijn L2 = 04.1 (dunne streep-puntlijn).'
+        ];
+      }
+
+      function renderHintUI() {
+        var panel = $('#ex1-hint-panel');
+        var btn = $('#ex1-hint-btn');
+        var counter = $('#ex1-hint-counter');
+        var heading = $('#ex1-hint-heading');
+        var text = $('#ex1-hint-text');
+        var moreBtn = $('#ex1-hint-more-btn');
+        if (!panel || !btn) return;
+        if (counter) counter.textContent = state.hintLevel + '/2';
+        btn.setAttribute('aria-expanded', state.hintLevel > 0 ? 'true' : 'false');
+        if (state.hintLevel === 0) {
+          panel.hidden = true;
+          return;
+        }
+        var pair = getEx1HintPair();
+        panel.hidden = false;
+        if (heading) {
+          heading.textContent = state.hintLevel === 1
+            ? 'Vakcoach · Tip 1 van 2 (Denkrichting)'
+            : 'Vakcoach · Tip 2 van 2 (Normcheck)';
+        }
+        if (text) text.textContent = pair[state.hintLevel - 1];
+        if (moreBtn) moreBtn.hidden = state.hintLevel >= 2;
+      }
+
+      function closeHint() {
+        state.hintLevel = 0;
+        renderHintUI();
+      }
+
       function syncProgressUI() {
         var p = getProgress();
         var summary = $('[data-role="progress-summary"]');
         if (summary) summary.textContent = p.completed + ' / ' + p.total + ' afgerond';
         var bar = $('#ex1-progress-bar');
         if (bar) bar.style.width = p.percent + '%';
+        var topBar = $('#ex1-top-progress');
+        if (topBar) {
+          topBar.style.width = p.percent + '%';
+          topBar.style.backgroundColor = p.isComplete ? '#059669' : '#ED1A3B';
+        }
+
+        // Next-step guided CTA when current step is completed
+        var nextCta = $('#ex1-next-step-cta');
+        var nextLbl = $('#ex1-next-step-label');
+        if (nextCta && nextLbl) {
+          var showNext = (state.activeStep === 1 && countTbSolved() === 4 && state.maxUnlockedStep >= 2) ||
+                         (state.activeStep === 2 && countViewsPlaced() === 3 && state.maxUnlockedStep >= 3);
+          nextCta.hidden = !showNext || p.isComplete;
+          if (showNext) {
+            nextLbl.textContent = state.activeStep === 1 ? 'Ga door naar Stap 2' : 'Ga door naar Stap 3';
+          }
+        }
 
         var panel = $('[data-role="completion-panel"]');
         if (panel) {
           var wasHidden = panel.hidden;
           panel.hidden = !p.isComplete;
           if (p.isComplete) {
+            closeHint();
+            var mb = $('#ex1-mastery-badge');
+            if (mb) {
+              if (p.errors === 0 && state.hintsUsed === 0) {
+                mb.textContent = '★★★ Vakmanschap (foutloos & zelfstandig)';
+                mb.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-emerald-700 text-white';
+              } else if (p.errors <= 2) {
+                mb.textContent = '★★☆ Goed beheerst';
+                mb.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-emerald-600 text-white';
+              } else {
+                mb.textContent = '★☆☆ Voltooid — oefen nog eens foutloos';
+                mb.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-amber-600 text-white';
+              }
+            }
             var cs = $('#ex1-completion-summary');
             if (cs) {
+              var tipNote = state.hintsUsed > 0 ? ' · ' + state.hintsUsed + (state.hintsUsed === 1 ? ' vakcoach-tip gebruikt' : ' vakcoach-tips gebruikt') : '';
               cs.textContent = p.errors === 0
-                ? 'Je hebt alle ' + p.total + ' normpunten (onderhoek, Europese projectie en ISO 128-2 lijnsoorten) helemaal foutloos afgerond (0 fouten)!'
+                ? 'Je hebt alle ' + p.total + ' normpunten (onderhoek, Europese projectie en ISO 128-2 lijnsoorten) helemaal foutloos afgerond (0 fouten' + tipNote + ')!'
                 : 'Je hebt alle ' + p.total + ' normpunten (onderhoek, Europese projectie en ISO 128-2 lijnsoorten) normconform afgerond met ' +
-                  p.errors + (p.errors === 1 ? ' fout.' : ' fouten.');
+                  p.errors + (p.errors === 1 ? ' fout' : ' fouten') + tipNote + '.';
             }
             if (wasHidden) playSound('complete');
           }
         }
 
+        if (state.hintLevel > 0) renderHintUI();
         updateStepTabsUI();
         root.dispatchEvent(new CustomEvent('exercise:progress', { bubbles: true, detail: p }));
       }
@@ -2010,6 +2245,10 @@
           setChecklistDone(key, false, key === 'lijn-verborgen' ? '0/2 lijnen toegekend' : undefined);
         });
 
+        state.hintsUsed = 0;
+        state.hintLevel = 0;
+        renderHintUI();
+
         setFeedback(
           'neutral',
           'Welkom in de Tekenkamer (WO-2026-014)',
@@ -2029,10 +2268,59 @@
           var step = Number(btn.getAttribute('data-step-tab'));
           if (step <= state.maxUnlockedStep) {
             playSound('select');
+            closeHint();
             setActiveStep(step);
+            syncProgressUI();
           }
         });
       });
+
+      var nextStepCta = $('#ex1-next-step-cta');
+      if (nextStepCta) {
+        nextStepCta.addEventListener('click', function () {
+          var targetStep = state.activeStep + 1;
+          if (targetStep <= state.maxUnlockedStep) {
+            playSound('select');
+            closeHint();
+            setActiveStep(targetStep);
+            syncProgressUI();
+          }
+        });
+      }
+
+      var hintBtn = $('#ex1-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', function () {
+          playSound('select');
+          if (state.hintLevel === 0) {
+            state.hintLevel = 1;
+            state.hintsUsed += 1;
+          } else if (state.hintLevel === 1) {
+            state.hintLevel = 2;
+            state.hintsUsed += 1;
+          } else {
+            state.hintLevel = 0;
+          }
+          renderHintUI();
+        });
+      }
+      var hintMoreBtn = $('#ex1-hint-more-btn');
+      if (hintMoreBtn) {
+        hintMoreBtn.addEventListener('click', function () {
+          playSound('select');
+          if (state.hintLevel < 2) {
+            state.hintLevel = 2;
+            state.hintsUsed += 1;
+            renderHintUI();
+          }
+        });
+      }
+      var hintCloseBtn = $('#ex1-hint-close-btn');
+      if (hintCloseBtn) {
+        hintCloseBtn.addEventListener('click', function () {
+          closeHint();
+        });
+      }
 
       $$('[data-tb-field]').forEach(function (cell) {
         cell.addEventListener('click', function () {
@@ -2080,7 +2368,20 @@
       var compResetBtn = $('[data-role="completion-reset-btn"]');
       if (compResetBtn) compResetBtn.addEventListener('click', reset);
 
-      // Keyboard Enter / Space support for interactive SVG role="button" elements
+      // Keyboard Enter / Space support + scoped document Escape deselect
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (root.closest && root.closest('[hidden]')) return;
+        var changed = false;
+        if (state.selectedCard) { state.selectedCard = null; renderProjectionUI(); changed = true; }
+        if (state.activeTool || state.selectedLine) { state.activeTool = null; state.selectedLine = null; renderLineControlsUI(); changed = true; }
+        if (state.hintLevel > 0) { closeHint(); changed = true; }
+        if (changed) {
+          e.preventDefault();
+          setFeedback('neutral', 'Selectie opgeheven', 'Kies een ander gereedschap of veld om verder te gaan.', false);
+        }
+      });
+
       root.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
         var target = e.target.closest ? e.target.closest('[role="button"][data-interactive="true"]') : null;

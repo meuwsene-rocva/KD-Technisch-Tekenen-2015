@@ -115,6 +115,49 @@
       stroke: #059669;
       stroke-width: 1.6;
     }
+
+    /* Tekenkamer Studio polish & micro-animations */
+    .ex2-scope .ex2-studio-sheet {
+      box-shadow: 0 6px 20px -6px rgba(27, 25, 24, 0.12), 0 1px 3px rgba(27, 25, 24, 0.06);
+    }
+    .ex2-scope button[data-interactive="true"]:not(:disabled) {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .ex2-scope button[data-interactive="true"]:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    .ex2-scope button[data-interactive="true"]:not(:disabled):active {
+      transform: translateY(0) scale(0.985);
+    }
+    @keyframes ex2-beacon-kf {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.45; }
+    }
+    .ex2-scope .ex2-hotspot.ex2-spot-active rect.ex2-spot-box,
+    .ex2-scope .ex2-dim-hotspot.ex2-dim-selected rect.ex2-dim-pill {
+      animation: ex2-beacon-kf 1.7s ease-in-out infinite;
+    }
+    @keyframes ex2-pop-kf {
+      0% { opacity: 0.35; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .ex2-scope .ex2-pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ex2-pop-kf 0.24s ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ex2-scope .ex2-hotspot.ex2-spot-active rect.ex2-spot-box,
+      .ex2-scope .ex2-dim-hotspot.ex2-dim-selected rect.ex2-dim-pill,
+      .ex2-scope .ex2-pop,
+      .ex2-scope .ex2-shake {
+        animation: none !important;
+      }
+      .ex2-scope button[data-interactive="true"]:not(:disabled):hover,
+      .ex2-scope button[data-interactive="true"]:not(:disabled):active {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#F4F5F7] text-[#1B1918] antialiased">
@@ -191,6 +234,10 @@
           </button>
         </div>
       </div>
+      <!-- Live 3px Header Progress Rail -->
+      <div class="w-full h-1 bg-slate-200 overflow-hidden" aria-hidden="true">
+        <div id="ex2-top-progress" class="h-full bg-[#ED1A3B] transition-all duration-300" style="width: 0%;"></div>
+      </div>
     </header>
 
     <!-- Main Interactive Workspace -->
@@ -221,17 +268,76 @@
         </div>
       </nav>
 
-      <!-- Live Normative Feedback Banner -->
+      <!-- Live Normative Feedback + 2-Traps Vakcoach-tip Bar -->
+      <div class="flex flex-col md:flex-row gap-2.5 items-stretch">
+        <div
+          id="ex2-feedback"
+          data-role="feedback"
+          role="status"
+          aria-live="polite"
+          data-tone="neutral"
+          class="flex-1 rounded-xl border border-l-4 px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        >
+          <div class="min-w-0">
+            <p id="ex2-feedback-title" class="font-bold"></p>
+            <p id="ex2-feedback-body" class="mt-0.5"></p>
+          </div>
+          <button
+            type="button"
+            id="ex2-next-step-cta"
+            data-interactive="true"
+            hidden
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ED1A3B] hover:bg-[#C81431] text-white font-bold text-xs sm:text-sm px-4 py-2.5 min-h-[44px] whitespace-nowrap shrink-0 shadow-sm"
+          >
+            <span>Ga door naar Stap 2</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          id="ex2-hint-btn"
+          data-role="hint-btn"
+          data-interactive="true"
+          aria-expanded="false"
+          aria-controls="ex2-hint-panel"
+          class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-semibold text-sm px-4 py-2.5 min-h-[48px] shrink-0 shadow-sm whitespace-nowrap"
+        >
+          <span aria-hidden="true">💡</span>
+          <span id="ex2-hint-btn-label">Tip nodig?</span>
+          <span id="ex2-hint-counter" class="rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-950 tabular-nums">0/2</span>
+        </button>
+      </div>
+
+      <!-- Progressive 2-Step Vakcoach Hint Panel (Basis+ scaffolding) -->
       <div
-        id="ex2-feedback"
-        data-role="feedback"
-        role="status"
-        aria-live="polite"
-        data-tone="neutral"
-        class="rounded-xl border border-l-4 px-4 py-3 text-sm leading-relaxed shadow-sm transition-colors"
+        id="ex2-hint-panel"
+        data-role="hint-panel"
+        hidden
+        class="rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-sm text-amber-950 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       >
-        <p id="ex2-feedback-title" class="font-bold"></p>
-        <p id="ex2-feedback-body" class="mt-0.5"></p>
+        <div class="min-w-0">
+          <p id="ex2-hint-heading" class="text-xs font-bold uppercase tracking-wider text-amber-900">Vakcoach · Tip 1 van 2 (Denkrichting)</p>
+          <p id="ex2-hint-text" class="mt-0.5 leading-relaxed"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="ex2-hint-more-btn"
+            data-interactive="true"
+            class="inline-flex items-center justify-center rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 font-semibold text-xs px-3 py-2 min-h-[44px] whitespace-nowrap"
+          >
+            Extra normcheck (2/2)
+          </button>
+          <button
+            type="button"
+            id="ex2-hint-close-btn"
+            data-interactive="true"
+            aria-label="Tip sluiten"
+            class="inline-flex items-center justify-center rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 font-bold text-xs px-3 py-2 min-h-[44px]"
+          >
+            Sluiten
+          </button>
+        </div>
       </div>
 
       <!-- Completion Panel (hidden until 9/9 done) -->
@@ -240,12 +346,15 @@
         data-role="completion-panel"
         hidden
         aria-label="Oefening voltooid"
-        class="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-4 sm:p-5 shadow-sm"
+        class="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-4 sm:p-5 shadow-sm space-y-3"
       >
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Oefening 2 voltooid — Vrijgave voor verspaning</p>
-            <h2 class="text-base sm:text-lg font-bold text-[#1B1918] mt-0.5">Goed gedaan! Bemating, ruwheid en ISO-passingen zijn volledig normconform.</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Oefening 2 voltooid — Vrijgave voor verspaning</p>
+              <span id="ex2-mastery-badge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-emerald-700 text-white">★★★ Vakmanschap</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B1918] mt-1">Goed gedaan! Bemating, ruwheid en ISO-passingen zijn volledig normconform.</h2>
             <p id="ex2-completion-summary" class="text-sm text-emerald-950 mt-1"></p>
           </div>
           <button
@@ -258,6 +367,20 @@
             Nog een keer oefenen
           </button>
         </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-emerald-200 text-xs text-emerald-950">
+          <div class="bg-white/80 rounded-lg border border-emerald-200 p-2.5">
+            <p class="font-bold text-emerald-900">B1-K1-W2 · NEN-ISO 129-1</p>
+            <p class="mt-0.5">Gesloten maatketen opgeheven en vorm-/schroefdraadsymbolen (Ø, R, M10) eenduidig vastgelegd.</p>
+          </div>
+          <div class="bg-white/80 rounded-lg border border-emerald-200 p-2.5">
+            <p class="font-bold text-emerald-900">P1-K1-W1 · ISO 21920-1 Ruwheid</p>
+            <p class="mt-0.5">Verspanend Ra 1,6 (gesloten driehoek) borgt smeerfilm op het pasvlak zonder overbodige slijpkosten.</p>
+          </div>
+          <div class="bg-white/80 rounded-lg border border-emerald-200 p-2.5">
+            <p class="font-bold text-emerald-900">P3-K1-W2 · ISO 286-2 Passingen</p>
+            <p class="mt-0.5">Eenheidsgat H7 met g6 (spelingpassing glijlager) en p6 (perspassing lagerbus) foutloos berekend.</p>
+          </div>
+        </div>
       </section>
 
       <!-- Main 12-Column Responsive Layout (splits at xl:1280px so 1024px landscape tablet renders SVG full-width) -->
@@ -267,7 +390,7 @@
           <!-- ==================== STEP 1 PANEL ==================== -->
           <div id="ex2-step1-panel" class="space-y-4">
             <!-- Drawing Board Card (SVG 1) -->
-            <section aria-label="Werktekening lagerhuis met aandrijfas" class="bg-white rounded-xl border border-slate-200 shadow-sm p-2.5 sm:p-3 space-y-3">
+            <section aria-label="Werktekening lagerhuis met aandrijfas" class="ex2-studio-sheet bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div class="flex items-center gap-2">
                   <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#ED1A3B]"></span>
@@ -285,7 +408,19 @@
                 aria-label="Werktekening doorsnede lagerhuis met aandrijfas, lengtematen, vormsymbolen en pasvlakruwheid"
               >
                 <defs>
+                  <linearGradient id="ex2-shaft-metal" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#E2E8F0"/>
+                    <stop offset="28%" stop-color="#FFFFFF"/>
+                    <stop offset="52%" stop-color="#F8FAFC"/>
+                    <stop offset="82%" stop-color="#E2E8F0"/>
+                    <stop offset="100%" stop-color="#CBD5E1"/>
+                  </linearGradient>
+                  <linearGradient id="ex2-housing-tint" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#F8FAFC"/>
+                    <stop offset="100%" stop-color="#EFF3F8"/>
+                  </linearGradient>
                   <pattern id="ex2-hatch-housing" width="6.5" height="6.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect x="0" y="0" width="6.5" height="6.5" fill="#F8FAFC"/>
                     <line x1="0" y1="0" x2="0" y2="6.5" stroke="#475569" stroke-width="0.95"/>
                   </pattern>
                   <marker id="ex2-arrow-end" viewBox="0 0 9 6" refX="9" refY="3" markerWidth="8" markerHeight="5.5" orient="auto">
@@ -333,14 +468,16 @@
                 <line x1="395" y1="353" x2="435" y2="353" stroke="#1B1918" stroke-width="1.15"/>
                 <line x1="386" y1="338" x2="446" y2="338" stroke="#64748B" stroke-width="1.1" stroke-dasharray="10 3 1.5 3"/>
 
-                <!-- STEPPED SOLID DRIVE SHAFT (UNHATCHED per ISO 128-3) -->
+                <!-- STEPPED SOLID DRIVE SHAFT (UNHATCHED per ISO 128-3, cylindrical machined-steel gradient) -->
                 <path
                   d="M 186,156 L 245,156 L 245,162 A 18,18 0 0,0 263,180 L 534,180 L 540,186 L 540,264 L 534,270 L 263,270 A 18,18 0 0,0 245,288 L 245,294 L 186,294 L 180,288 L 180,162 Z"
-                  fill="#FFFFFF"
+                  fill="url(#ex2-shaft-metal)"
                   stroke="#1B1918"
                   stroke-width="2.4"
                   stroke-linejoin="miter"
                 />
+                <!-- Subtle specular machining glint along shaft axis -->
+                <line x1="188" y1="196" x2="532" y2="196" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.85"/>
                 <!-- Chamfer edge lines (left and right shaft ends) -->
                 <line x1="186" y1="156" x2="186" y2="294" stroke="#1B1918" stroke-width="1.2"/>
                 <line x1="534" y1="180" x2="534" y2="270" stroke="#1B1918" stroke-width="1.2"/>
@@ -348,10 +485,14 @@
                 <!-- Main Axis Centerline (ISO 128-2 04.1) -->
                 <line x1="160" y1="225" x2="558" y2="225" stroke="#64748B" stroke-width="1.2" stroke-dasharray="16 4 2 4"/>
 
-                <!-- Pasvlak (Bearing Seat Contact Surface) Highlight -->
+                <!-- Pasvlak (Bearing Seat Contact Surface) Highlight + Ra 1,6 Machined Sheen Band -->
+                <g id="ex2-pasvlak-sheen" style="display: none;">
+                  <rect x="285" y="180" width="150" height="7" fill="#A7F3D0" fill-opacity="0.55"/>
+                  <rect x="285" y="263" width="150" height="7" fill="#A7F3D0" fill-opacity="0.55"/>
+                </g>
                 <line id="ex2-pasvlak-top" x1="285" y1="180" x2="435" y2="180" stroke="#ED1A3B" stroke-width="3.2" stroke-dasharray="6 3"/>
                 <line id="ex2-pasvlak-bot" x1="285" y1="270" x2="435" y2="270" stroke="#ED1A3B" stroke-width="3.2" stroke-dasharray="6 3"/>
-                <text x="360" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Pasvlak (lagerzitting)</text>
+                <text x="360" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Pasvlak (lagerzitting)</text>
 
                 <!-- Static Reference Diameter Ø46 (left shoulder) -->
                 <g stroke="#475569" stroke-width="1.1">
@@ -1077,7 +1218,9 @@
         isoRowSolved: false,
         calcG6Solved: false,
         calcP6Solved: false,
-        appSolved: { glijlager: false, perspassing: false }
+        appSolved: { glijlager: false, perspassing: false },
+        hintsUsed: 0,
+        hintLevel: 0
       };
 
       var CHECKLIST_TEXT = {
@@ -1249,12 +1392,120 @@
         }
       }
 
+      // --- Progressive 2-Step Vakcoach Hint Coach (didactic Basis+ scaffolding) ---
+      function getContextualHint() {
+        if (getProgress().isComplete) {
+          return {
+            tip1: 'Alle 9 controlepunten zijn normconform afgerond! Gebruik "Nog een keer oefenen" om de berekeningen zelfstandig opnieuw te trainen.',
+            tip2: 'Onthoud voor het examen: geen gesloten maatketens (NEN-ISO 129-1), gesloten driehoek = verspanen (ISO 21920-1) en bovengrens t/m in ISO 286-2.'
+          };
+        }
+        if (state.activeTab === 1) {
+          if (!state.overbematingSolved) {
+            return {
+              tip1: 'Tel de drie deelmaten onderaan eens bij elkaar op (35 + 50 + 35) en vergelijk dat met totaalmaat 120. Welke twee maten zijn functioneel onmisbaar?',
+              tip2: 'Normcheck NEN-ISO 129-1: houd de lagerzitting (50) en totaalmaat (120) intact. Tik op een van de eindmaten 35 en kies "Maat verwijderen" of "Hulpmaat maken" → (35).'
+            };
+          }
+          var focusSpot = state.selectedSpot;
+          if (!focusSpot || state.spotsSolved[focusSpot]) {
+            if (!state.spotsSolved.dia) focusSpot = 'dia';
+            else if (!state.spotsSolved.rad) focusSpot = 'rad';
+            else if (!state.spotsSolved.thread) focusSpot = 'thread';
+            else focusSpot = 'rough';
+          }
+          if (focusSpot === 'dia') {
+            return {
+              tip1: 'Kijk naar maat 30 aan de rechterkant: in een langsdoorsnede zie je niet vanzelf dat de as en lagerboring rond zijn.',
+              tip2: 'Normcheck NEN-ISO 129-1: voor een cilindrische diameter zet je altijd het voorvoegsel Ø (Ø30) voor het maatgetal.'
+            };
+          }
+          if (focusSpot === 'rad') {
+            return {
+              tip1: 'Kijk naar de afrondingsboog bij de as-overgang (maat 6): dat is een boog kleiner dan 180° om spanningsconcentratie te voorkomen.',
+              tip2: 'Normcheck NEN-ISO 129-1: een afrondingsboog < 180° krijgt altijd het radiusteken R (R6), nooit Ø.'
+            };
+          }
+          if (focusSpot === 'thread') {
+            return {
+              tip1: 'Let op de dunne lijn (01.1) rond het kerngat in de flens bij maat 10: volgens ISO 6410-1 betekent dat schroefdraad.',
+              tip2: 'Normcheck NEN-ISO 129-1: voor metrisch schroefdraad plaats je M voor de nominale maat → M10 (geen glad gat Ø10).'
+            };
+          }
+          return {
+            tip1: 'Lees punt 2 van meetrapport MR-2025-042: het lagerpasvlak moet verspanend worden nabewerkt met een fijne ruwheid voor de smeerfilm.',
+            tip2: 'Normcheck ISO 21920-1: een gesloten driehoek betekent "verspanen verplicht". Kies dus "Verspanend · Ra 1,6" (niet open vinkje of cirkel in V).'
+          };
+        }
+        // Step 2: ISO 286-2 Passingen
+        if (!state.isoRowSolved) {
+          return {
+            tip1: 'Let scherp op de precieze grenswaarde van Ø30 mm in de ISO 286-2 tabel: wat betekent "t/m" (tot en met)?',
+            tip2: 'Normcheck NEN-EN-ISO 286-2: de bovengrens hoort nog bij de rij zelf! Nominale maat Ø30 valt dus in de maatgroep "> 18 t/m 30 mm" (+21/0, -7/-20, +35/+22 μm).'
+          };
+        }
+        if (!state.calcG6Solved) {
+          return {
+            tip1: 'Bij een spelingpassing (Ø30 H7/g6) is speling altijd Gat minus As. Vergeet niet om micrometer (μm) om te rekenen naar mm (delen door 1000)!',
+            tip2: 'Normcheck: S_min = EI − es = 0 − (−7) = +7 μm = 0,007 mm · S_max = ES − ei = +21 − (−20) = +41 μm = 0,041 mm.'
+          };
+        }
+        if (!state.calcP6Solved) {
+          return {
+            tip1: 'Bij een perspassing (Ø30 H7/p6) is de as altijd dikker dan het gat: overmaat = As minus Gat. Reken μm om naar mm (÷ 1000).',
+            tip2: 'Normcheck: O_min = ei − ES = +22 − (+21) = 1 μm = 0,001 mm · O_max = es − EI = +35 − 0 = 35 μm = 0,035 mm.'
+          };
+        }
+        return {
+          tip1: 'Denk vanuit de werkplaatspraktijk: een draaiend glijlager heeft gegarandeerde ruimte nodig voor olie (smeerfilm), terwijl een ingeperste bus nooit mag meedraaien.',
+          tip2: 'Normcheck (P3-K1-W2): Draaiend glijlager → Ø30 H7/g6 (Spelingpassing) · Vaste lagerbus → Ø30 H7/p6 (Perspassing).'
+        };
+      }
+
+      function closeHint() {
+        state.hintLevel = 0;
+        renderHintUI();
+      }
+
+      function renderHintUI() {
+        var btn = $('#ex2-hint-btn');
+        var lbl = $('#ex2-hint-btn-label');
+        var cnt = $('#ex2-hint-counter');
+        var panel = $('#ex2-hint-panel');
+        var heading = $('#ex2-hint-heading');
+        var text = $('#ex2-hint-text');
+        var moreBtn = $('#ex2-hint-more-btn');
+        if (!btn || !panel) return;
+        var h = getContextualHint();
+        var open = state.hintLevel > 0;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.hidden = !open;
+        if (cnt) cnt.textContent = state.hintLevel + '/2';
+        if (lbl) lbl.textContent = state.hintLevel === 0 ? 'Tip nodig?' : (state.hintLevel === 1 ? 'Tip 1/2 open' : 'Normcheck 2/2');
+        if (open) {
+          if (heading) {
+            heading.textContent = state.hintLevel === 1
+              ? 'Vakcoach · Tip 1 van 2 (Denkrichting)'
+              : 'Vakcoach · Tip 2 van 2 (Normcheck)';
+          }
+          if (text) text.textContent = state.hintLevel === 1 ? h.tip1 : h.tip2;
+          if (moreBtn) moreBtn.hidden = state.hintLevel >= 2;
+        }
+      }
+
       function syncProgressUI() {
         var p = getProgress();
         var summary = $('[data-role="progress-summary"]');
         if (summary) summary.textContent = p.completed + ' / ' + p.total + ' afgerond';
         var bar = $('#ex2-progress-bar');
         if (bar) bar.style.width = p.percent + '%';
+        var topRail = $('#ex2-top-progress');
+        if (topRail) {
+          topRail.style.width = p.percent + '%';
+          topRail.className = p.isComplete
+            ? 'h-full bg-emerald-600 transition-all duration-300'
+            : 'h-full bg-[#ED1A3B] transition-all duration-300';
+        }
 
         var s1Done = (state.overbematingSolved ? 1 : 0) +
           (state.spotsSolved.dia ? 1 : 0) +
@@ -1282,22 +1533,40 @@
           }
         }
 
+        var showStep2Cta = s1Done === 5 && s2Done < 4 && state.activeTab === 1;
         var cta = $('#ex2-goto-step2-wrap');
         if (cta) cta.hidden = !(s1Done === 5 && s2Done < 4);
+        var inlineCta = $('#ex2-next-step-cta');
+        if (inlineCta) inlineCta.hidden = !showStep2Cta;
 
         updateTabsUI(s1Done, s2Done);
+        if (state.hintLevel > 0) renderHintUI();
 
         var panel = $('[data-role="completion-panel"]');
         if (panel) {
           var wasHidden = panel.hidden;
           panel.hidden = !p.isComplete;
           if (p.isComplete) {
+            var mb = $('#ex2-mastery-badge');
+            if (mb) {
+              if (p.errors === 0 && state.hintsUsed === 0) {
+                mb.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-emerald-700 text-white';
+                mb.textContent = '★★★ Vakmanschap';
+              } else if (p.errors <= 2) {
+                mb.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-blue-700 text-white';
+                mb.textContent = '★★☆ Goed beheerst';
+              } else {
+                mb.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold bg-amber-600 text-white';
+                mb.textContent = '★☆☆ Voltooid · Nog 1× oefenen';
+              }
+            }
             var cs = $('#ex2-completion-summary');
             if (cs) {
+              var hintNote = state.hintsUsed > 0 ? ' · ' + state.hintsUsed + (state.hintsUsed === 1 ? ' vakcoach-tip' : ' vakcoach-tips') + ' bekeken' : '';
               cs.textContent = p.errors === 0
-                ? 'Je hebt alle ' + p.total + ' onderdelen (maatvoering, oppervlakteruwheid en ISO-passingen Ø30) helemaal foutloos afgerond (0 fouten)!'
+                ? 'Je hebt alle ' + p.total + ' onderdelen (maatvoering, oppervlakteruwheid en ISO-passingen Ø30) helemaal foutloos afgerond (0 fouten' + hintNote + ')!'
                 : 'Je hebt alle ' + p.total + ' onderdelen (maatvoering, oppervlakteruwheid en ISO-passingen Ø30) normconform afgerond met ' +
-                  p.errors + (p.errors === 1 ? ' fout.' : ' fouten.');
+                  p.errors + (p.errors === 1 ? ' fout' : ' fouten') + hintNote + '.';
             }
             if (wasHidden) playSound('complete');
           }
@@ -1596,10 +1865,12 @@
             var rs = $('#ex2-rough-solved');
             var pt = $('#ex2-pasvlak-top');
             var pb = $('#ex2-pasvlak-bot');
+            var ps = $('#ex2-pasvlak-sheen');
             if (rq) rq.style.display = 'none';
             if (rs) rs.style.display = '';
             if (pt) { pt.setAttribute('stroke', '#059669'); pt.removeAttribute('stroke-dasharray'); }
             if (pb) { pb.setAttribute('stroke', '#059669'); pb.removeAttribute('stroke-dasharray'); }
+            if (ps) ps.style.display = '';
             setChecklistDone('sym-rough', true);
             setFeedback(
               'success',
@@ -2090,8 +2361,10 @@
         if (rs) rs.style.display = 'none';
         var pt = $('#ex2-pasvlak-top');
         var pb = $('#ex2-pasvlak-bot');
+        var ps = $('#ex2-pasvlak-sheen');
         if (pt) { pt.setAttribute('stroke', '#ED1A3B'); pt.setAttribute('stroke-dasharray', '6 3'); }
         if (pb) { pb.setAttribute('stroke', '#ED1A3B'); pb.setAttribute('stroke-dasharray', '6 3'); }
+        if (ps) ps.style.display = 'none';
 
         // Restore Step 2 inputs (unlock readOnly) & SVG 2 footers
         ['ex2-input-smin', 'ex2-input-smax', 'ex2-input-omin', 'ex2-input-omax'].forEach(function (id) {
@@ -2117,6 +2390,10 @@
           setChecklistDone(key, false, key === 'fit-assign' ? '0/2 toepassingen toegewezen' : undefined);
         });
 
+        state.hintsUsed = 0;
+        state.hintLevel = 0;
+        renderHintUI();
+
         setFeedback(
           'neutral',
           'Werkplaats-meetrapport MR-2025-042 ontvangen',
@@ -2135,6 +2412,7 @@
       $$('[data-step-tab]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           state.activeTab = Number(btn.getAttribute('data-step-tab'));
+          closeHint();
           playSound('select');
           syncProgressUI();
         });
@@ -2144,8 +2422,52 @@
       if (gotoStep2) {
         gotoStep2.addEventListener('click', function () {
           state.activeTab = 2;
+          closeHint();
           playSound('select');
           syncProgressUI();
+        });
+      }
+      var nextStepCta = $('#ex2-next-step-cta');
+      if (nextStepCta) {
+        nextStepCta.addEventListener('click', function () {
+          state.activeTab = 2;
+          closeHint();
+          playSound('select');
+          syncProgressUI();
+        });
+      }
+
+      var hintBtn = $('#ex2-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', function () {
+          playSound('select');
+          if (state.hintLevel === 0) {
+            state.hintLevel = 1;
+            state.hintsUsed += 1;
+          } else if (state.hintLevel === 1) {
+            state.hintLevel = 2;
+            state.hintsUsed += 1;
+          } else {
+            state.hintLevel = 0;
+          }
+          renderHintUI();
+        });
+      }
+      var hintMoreBtn = $('#ex2-hint-more-btn');
+      if (hintMoreBtn) {
+        hintMoreBtn.addEventListener('click', function () {
+          playSound('select');
+          if (state.hintLevel < 2) {
+            state.hintLevel = 2;
+            state.hintsUsed += 1;
+            renderHintUI();
+          }
+        });
+      }
+      var hintCloseBtn = $('#ex2-hint-close-btn');
+      if (hintCloseBtn) {
+        hintCloseBtn.addEventListener('click', function () {
+          closeHint();
         });
       }
 
@@ -2211,7 +2533,20 @@
       var compResetBtn = $('[data-role="completion-reset-btn"]');
       if (compResetBtn) compResetBtn.addEventListener('click', reset);
 
-      // Keyboard Enter / Space support for interactive SVG role="button" elements
+      // Keyboard Enter / Space support + scoped document Escape deselect
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (root.closest && root.closest('[hidden]')) return;
+        var changed = false;
+        if (state.selectedDim) { state.selectedDim = null; renderDimSelectionUI(); changed = true; }
+        if (state.selectedSymbol || state.selectedSpot) { state.selectedSymbol = null; state.selectedSpot = null; renderSymbolSelectionUI(); changed = true; }
+        if (state.hintLevel > 0) { closeHint(); changed = true; }
+        if (changed) {
+          e.preventDefault();
+          setFeedback('neutral', 'Selectie opgeheven', 'Kies een ander symbool, maat of onderdeel om verder te gaan.', false);
+        }
+      });
+
       root.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
         var target = e.target.closest ? e.target.closest('[role="button"][data-interactive="true"]') : null;
