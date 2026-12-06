@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oefening 5: Samenstellingstekening, Positienummers &amp; Stuklijst — MBO College Westpoort</title>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      let inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+      if (params.get('embed') === 'true' || inIframe) {
+        document.documentElement.classList.add('is-embed');
+        document.documentElement.setAttribute('data-embed-mode', 'true');
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rocva: '#ED1A3B',
+            'rocva-dark': '#C81431',
+            antraciet: '#1B1918',
+            canvasbg: '#F4F5F7'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --rocva: #ED1A3B;
+      --rocva-dark: #C81431;
+      --antraciet: #1B1918;
+      --canvasbg: #F4F5F7;
+    }
+    body {
+      background-color: var(--canvasbg);
+      color: var(--antraciet);
+    }
+    .is-embed [data-embed-hide="true"] {
+      display: none !important;
+    }
+    .is-embed .embed-compact {
+      padding-top: 0.5rem !important;
+      padding-bottom: 0.5rem !important;
+    }
+
+    @keyframes ex5-pulse-ring {
+      0%, 100% {
+        stroke-width: 2.2;
+        filter: drop-shadow(0 0 0 rgba(237, 26, 59, 0));
+      }
+      50% {
+        stroke-width: 3.1;
+        filter: drop-shadow(0 0 4px rgba(237, 26, 59, 0.55));
+      }
+    }
+    @keyframes ex5-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ex5-scope .ex5-slot-ready .ex5-balloon-circle,
+      .ex5-scope .ex5-slot-error {
+        animation: none !important;
+      }
+    }
+
+    .ex5-scope .ex5-balloon-slot {
+      cursor: pointer;
+      outline: none;
+    }
+    .ex5-scope .ex5-balloon-slot:focus-visible .ex5-balloon-circle {
+      stroke: #1B1918;
+      stroke-width: 3.2;
+    }
+    .ex5-scope .ex5-balloon-circle {
+      fill: #FFFFFF;
+      stroke: #64748B;
+      stroke-width: 1.8;
+      stroke-dasharray: 4 3;
+      transition: fill 0.18s ease, stroke 0.18s ease;
+    }
+    .ex5-scope .ex5-balloon-text {
+      fill: #475569;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .ex5-scope .ex5-slot-ready .ex5-balloon-circle {
+      fill: #FFF1F2;
+      stroke: #ED1A3B;
+      stroke-dasharray: 5 3;
+      animation: ex5-pulse-ring 1.5s ease-in-out infinite;
+    }
+    .ex5-scope .ex5-slot-ready .ex5-balloon-text {
+      fill: #C81431;
+    }
+    .ex5-scope .ex5-slot-placed .ex5-balloon-circle {
+      fill: #ECFDF5;
+      stroke: #059669;
+      stroke-width: 2.2;
+      stroke-dasharray: none;
+      animation: none;
+    }
+    .ex5-scope .ex5-slot-placed .ex5-balloon-text {
+      fill: #065F46;
+    }
+    .ex5-scope .ex5-leader-placed .ex5-leader-line {
+      stroke: #059669;
+    }
+    .ex5-scope .ex5-leader-placed .ex5-leader-dot {
+      fill: #059669;
+    }
+    .ex5-scope .ex5-slot-error {
+      animation: ex5-shake 0.36s ease-in-out;
+    }
+    .ex5-scope .ex5-slot-error .ex5-balloon-circle {
+      fill: #FEF2F2;
+      stroke: #DC2626;
+      stroke-width: 2.5;
+    }
+    .ex5-scope .ex5-part-active {
+      filter: drop-shadow(0 0 5px rgba(237, 26, 59, 0.45));
+    }
+
+    .ex5-scope .ex5-token-btn[aria-pressed="true"] {
+      background-color: #ED1A3B;
+      border-color: #C81431;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(237, 26, 59, 0.25);
+    }
+    .ex5-scope .ex5-token-btn[aria-pressed="true"] .ex5-token-num {
+      background-color: #FFFFFF;
+      color: #C81431;
+    }
+    .ex5-scope .ex5-token-btn[data-placed="true"] {
+      background-color: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+      opacity: 0.92;
+    }
+    .ex5-scope .ex5-token-btn[data-placed="true"] .ex5-token-num {
+      background-color: #059669;
+      color: #FFFFFF;
+    }
+
+    .ex5-scope [data-checklist-item][data-done="true"] {
+      background-color: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+    .ex5-scope [data-checklist-item][data-done="true"] .ex5-check-icon {
+      background-color: #059669;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+
+    .ex5-scope [data-role="feedback"][data-tone="neutral"] {
+      background-color: #FFFFFF;
+      border-color: #CBD5E1;
+      color: #1B1918;
+    }
+    .ex5-scope [data-role="feedback"][data-tone="info"] {
+      background-color: #EFF6FF;
+      border-color: #3B82F6;
+      color: #1E3A8A;
+    }
+    .ex5-scope [data-role="feedback"][data-tone="success"] {
+      background-color: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+    .ex5-scope [data-role="feedback"][data-tone="error"] {
+      background-color: #FEF2F2;
+      border-color: #DC2626;
+      color: #991B1B;
+    }
+
+    .ex5-scope .ex5-input-ok {
+      border-color: #059669 !important;
+      background-color: #ECFDF5 !important;
+      color: #065F46 !important;
+    }
+    .ex5-scope .ex5-input-err {
+      border-color: #DC2626 !important;
+      background-color: #FEF2F2 !important;
+      color: #991B1B !important;
+    }
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#1B1918] antialiased">
+  <div id="ex5-app" class="ex5-scope min-h-screen flex flex-col bg-[#F4F5F7] text-[#1B1918]" data-exercise-id="oefening-5" data-locked-standalone="true">
+    <!-- Top Header -->
+    <header class="bg-white border-b-2 border-[#ED1A3B] shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 embed-compact flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img
+            data-role="school-logo"
+            src="data:image/png;base64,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"
+            alt="Logo ROC van Amsterdam — MBO College Westpoort"
+            class="h-11 sm:h-12 w-auto aspect-[2/1] rounded overflow-hidden ring-1 ring-black/10 shrink-0"
+          >
+          <div class="min-w-0">
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-600">
+              MBO College Westpoort — ROC van Amsterdam
+            </p>
+            <h1 class="text-base sm:text-xl font-bold text-[#1B1918] leading-tight">
+              Oefening 5: Samenstellingstekening, Positienummers &amp; Stuklijst (BOM)
+            </h1>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-[#C81431] text-white">Gevorderd+</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">B1-K1-W3 · P1-K1-W2 · P3-K1-W2</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">Crebonr. 23123</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-sm font-semibold text-[#1B1918]">
+            <span>Fouten:</span>
+            <span id="ex5-error-count" data-role="error-count" class="inline-flex items-center justify-center min-w-[1.5rem] px-1.5 py-0.5 rounded bg-white border border-slate-300 font-bold text-[#C81431]">0</span>
+          </div>
+          <button
+            id="ex5-mute-btn"
+            type="button"
+            data-role="mute-btn"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-[#1B1918] transition"
+          >
+            <span aria-hidden="true" id="ex5-mute-icon">🔊</span>
+            <span data-role="mute-label">Geluid aan</span>
+          </button>
+          <button
+            id="ex5-reset-btn"
+            type="button"
+            data-role="reset-btn"
+            class="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-lg bg-[#1B1918] hover:bg-slate-800 text-white text-sm font-semibold transition"
+          >
+            <span aria-hidden="true">↺</span>
+            <span>Opnieuw</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 py-4 embed-compact space-y-4">
+      <!-- Workplace Context Banner -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="space-y-1">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#C81431]">
+              Praktijksituatie · Tekenkamer &amp; Werkvoorbereiding (Werkorder #WO-2026-408)
+            </p>
+            <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+              Je werkt de samenstellingstekening <strong>TF-2026-05</strong> van een <strong>gelast transportframe met gelagerde looprol</strong> af voor een transportbaan in een <strong>vochtige afspuitzone</strong>. Plaats eerst de 6 positienummers volgens <strong>NEN-EN-ISO 6433</strong>, bereken daarna de aantallen en <strong>bruto zaaglengtes</strong> in de stuklijst (<strong>NEN-EN-ISO 7573</strong>), ken de juiste materialen en normdelen toe en verwijder dure of onveilige fouten uit de werkplaats-bestelbon vóór vrijgave.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress Checklist -->
+      <section aria-label="Voortgangschecklist" data-role="checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div id="ex5-chk-ballonnen" data-checklist-item="ballonnen" data-done="false" class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm transition">
+          <span class="ex5-check-icon flex items-center justify-center w-7 h-7 rounded-full border-2 border-slate-300 text-xs font-bold shrink-0" aria-hidden="true">1</span>
+          <div class="min-w-0">
+            <p class="text-sm font-bold leading-snug">Positienummers</p>
+            <p class="text-xs text-slate-600"><span id="ex5-chk-ballonnen-meta">0/6 geplaatst</span> · ISO 6433</p>
+          </div>
+        </div>
+        <div id="ex5-chk-zaaglengtes" data-checklist-item="zaaglengtes" data-done="false" class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm transition">
+          <span class="ex5-check-icon flex items-center justify-center w-7 h-7 rounded-full border-2 border-slate-300 text-xs font-bold shrink-0" aria-hidden="true">2</span>
+          <div class="min-w-0">
+            <p class="text-sm font-bold leading-snug">Aantallen &amp; Bruto maten</p>
+            <p class="text-xs text-slate-600">Stuklijst · ISO 7573</p>
+          </div>
+        </div>
+        <div id="ex5-chk-materialen" data-checklist-item="materialen" data-done="false" class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm transition">
+          <span class="ex5-check-icon flex items-center justify-center w-7 h-7 rounded-full border-2 border-slate-300 text-xs font-bold shrink-0" aria-hidden="true">3</span>
+          <div class="min-w-0">
+            <p class="text-sm font-bold leading-snug">Materialen &amp; Normdelen</p>
+            <p class="text-xs text-slate-600">EN 10025 · ISO 4017/7089</p>
+          </div>
+        </div>
+        <div id="ex5-chk-bestelbon" data-checklist-item="bestelbon" data-done="false" class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm transition">
+          <span class="ex5-check-icon flex items-center justify-center w-7 h-7 rounded-full border-2 border-slate-300 text-xs font-bold shrink-0" aria-hidden="true">4</span>
+          <div class="min-w-0">
+            <p class="text-sm font-bold leading-snug">Bestelbon vrijgave</p>
+            <p class="text-xs text-slate-600"><span id="ex5-chk-bestelbon-meta">0/6 gecontroleerd</span> · 2006/42/EG</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Always-Visible Live Normative Feedback Banner -->
+      <section
+        id="ex5-feedback"
+        data-role="feedback"
+        role="status"
+        aria-live="polite"
+        data-tone="neutral"
+        class="rounded-xl border-2 px-4 py-3 shadow-sm transition flex items-start gap-3"
+      >
+        <span id="ex5-feedback-badge" class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide bg-slate-200 text-slate-800 shrink-0 mt-0.5">Info</span>
+        <p id="ex5-feedback-text" class="text-sm sm:text-base leading-snug">
+          Start met <strong>Stap 1</strong>: tik een positienummer (1 t/m 6) aan in het ballonnenpalet en tik daarna op de bijbehorende lege ballon op de samenstellingstekening. Let op stip (●) in vlak vs. pijl (→) op rand.
+        </p>
+      </section>
+
+      <!-- Completion Panel (Hidden until all 4 checklist items are completed) -->
+      <section
+        id="ex5-completion-panel"
+        data-role="completion-panel"
+        hidden
+        class="rounded-xl border-2 border-emerald-600 bg-emerald-50 p-5 shadow-sm space-y-3"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Oefening 5 Voltooid · Vrijgegeven voor Werkplaats &amp; Inkoop</p>
+            <h2 class="text-lg sm:text-xl font-bold text-emerald-950">Samenstellingstekening, stuklijst (BOM) en bestelbon zijn normconform!</h2>
+          </div>
+          <button
+            id="ex5-complete-reset-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition shrink-0"
+          >
+            ↺ Nog een keer oefenen
+          </button>
+        </div>
+        <p id="ex5-completion-summary" class="text-sm text-emerald-900 leading-relaxed">
+          Alle 6 positienummers (NEN-EN-ISO 6433 / ISO 128-22), de bruto zaaglengtes (totaal 1720 mm kokerprofiel voor Pos. 1), galvanisch veilige materiaalkoppelingen (S235JR gecoat + RVS 304 / 1.4301 in de natte zone + M10×35 ISO 4017 - 8.8 en ISO 7089 - 10 uitsluitend op gecoat staal) en de bestelboncontrole conform Machinerichtlijn 2006/42/EG (opvolger (EU) 2023/1230 per 20 jan. 2027) zijn succesvol afgerond.
+        </p>
+      </section>
+
+      <!-- STEP 1: Interactive A3 Assembly Drawing & Balloons -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B1918]">
+              Stap 1 — Positienummers plaatsen op de samenstellingstekening (NEN-EN-ISO 6433 &amp; ISO 128-22)
+            </h2>
+            <p class="text-sm text-slate-600">
+              Selecteer eerst een onderdeel hieronder en tik daarna op de juiste ballon op de tekening. Massieve vlakken krijgen een <strong>stip (●)</strong>; dunne randen/bouten krijgen een <strong>pijl (→)</strong>.
+            </p>
+          </div>
+          <span id="ex5-step1-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 whitespace-nowrap shrink-0">
+            0 / 6 geplaatst
+          </span>
+        </div>
+
+        <!-- Balloon Token Palette -->
+        <div id="ex5-balloon-palette" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" role="group" aria-label="Palet met positienummers 1 tot en met 6">
+          <button type="button" id="ex5-token-1" data-role="balloon-token" data-pos="1" data-placed="false" aria-pressed="false" class="ex5-token-btn flex items-center gap-2.5 min-h-[48px] px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:border-[#ED1A3B] text-left transition">
+            <span class="ex5-token-num flex items-center justify-center w-7 h-7 rounded-full bg-[#1B1918] text-white text-sm font-bold shrink-0">1</span>
+            <span class="text-sm font-semibold leading-tight">Gelast transportframe (koker 40×40×3)</span>
+          </button>
+          <button type="button" id="ex5-token-2" data-role="balloon-token" data-pos="2" data-placed="false" aria-pressed="false" class="ex5-token-btn flex items-center gap-2.5 min-h-[48px] px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:border-[#ED1A3B] text-left transition">
+            <span class="ex5-token-num flex items-center justify-center w-7 h-7 rounded-full bg-[#1B1918] text-white text-sm font-bold shrink-0">2</span>
+            <span class="text-sm font-semibold leading-tight">Montagebeugel / lagerstoel</span>
+          </button>
+          <button type="button" id="ex5-token-3" data-role="balloon-token" data-pos="3" data-placed="false" aria-pressed="false" class="ex5-token-btn flex items-center gap-2.5 min-h-[48px] px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:border-[#ED1A3B] text-left transition">
+            <span class="ex5-token-num flex items-center justify-center w-7 h-7 rounded-full bg-[#1B1918] text-white text-sm font-bold shrink-0">3</span>
+            <span class="text-sm font-semibold leading-tight">Looprol-as met spatschermkraag</span>
+          </button>
+          <button type="button" id="ex5-token-4" data-role="balloon-token" data-pos="4" data-placed="false" aria-pressed="false" class="ex5-token-btn flex items-center gap-2.5 min-h-[48px] px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:border-[#ED1A3B] text-left transition">
+            <span class="ex5-token-num flex items-center justify-center w-7 h-7 rounded-full bg-[#1B1918] text-white text-sm font-bold shrink-0">4</span>
+            <span class="text-sm font-semibold leading-tight">Gelagerde looprol (met kogellager)</span>
+          </button>
+          <button type="button" id="ex5-token-5" data-role="balloon-token" data-pos="5" data-placed="false" aria-pressed="false" class="ex5-token-btn flex items-center gap-2.5 min-h-[48px] px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:border-[#ED1A3B] text-left transition">
+            <span class="ex5-token-num flex items-center justify-center w-7 h-7 rounded-full bg-[#1B1918] text-white text-sm font-bold shrink-0">5</span>
+            <span class="text-sm font-semibold leading-tight">Zeskantbout M10×35</span>
+          </button>
+          <button type="button" id="ex5-token-6" data-role="balloon-token" data-pos="6" data-placed="false" aria-pressed="false" class="ex5-token-btn flex items-center gap-2.5 min-h-[48px] px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:border-[#ED1A3B] text-left transition">
+            <span class="ex5-token-num flex items-center justify-center w-7 h-7 rounded-full bg-[#1B1918] text-white text-sm font-bold shrink-0">6</span>
+            <span class="text-sm font-semibold leading-tight">Vlakke sluitring (2 mm)</span>
+          </button>
+        </div>
+
+        <!-- Inline SVG Assembly Sheet -->
+        <div class="rounded-lg border border-slate-300 bg-[#FCFCFD] overflow-hidden">
+          <svg
+            id="ex5-svg-assembly"
+            viewBox="0 0 960 560"
+            class="w-full h-auto block select-none"
+            role="img"
+            aria-label="Samenstellingstekening gelast transportframe met gelagerde looprol"
+          >
+            <defs>
+              <!-- ISO 128-50 Alternating Section Hatching -->
+              <pattern id="ex5-hatch-45" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#DCE3EA" />
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#475569" stroke-width="1.1" />
+              </pattern>
+              <pattern id="ex5-hatch-135" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                <rect width="8" height="8" fill="#C8D3DF" />
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="1.1" />
+              </pattern>
+              <pattern id="ex5-hatch-fine" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="5" height="5" fill="#E2E8F0" />
+                <line x1="0" y1="0" x2="0" y2="5" stroke="#475569" stroke-width="0.9" />
+              </pattern>
+              <linearGradient id="ex5-rvs-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#CBD5E1" />
+                <stop offset="35%" stop-color="#F8FAFC" />
+                <stop offset="55%" stop-color="#FFFFFF" />
+                <stop offset="85%" stop-color="#CBD5E1" />
+                <stop offset="100%" stop-color="#94A3B8" />
+              </linearGradient>
+              <!-- ISO 128-22 / ISO 129-1 Closed Narrow Arrowhead -->
+              <marker id="ex5-arrow" viewBox="0 0 15 5" refX="15" refY="2.5" markerWidth="14" markerHeight="4.8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M 0,0.2 L 15,2.5 L 0,4.8 Z" fill="#1B1918" />
+              </marker>
+              <marker id="ex5-arrow-ok" viewBox="0 0 15 5" refX="15" refY="2.5" markerWidth="14" markerHeight="4.8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M 0,0.2 L 15,2.5 L 0,4.8 Z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <!-- ISO 5457 Sheet Paper & Borders -->
+            <rect x="0" y="0" width="960" height="560" fill="#FCFCFD" />
+            <rect x="14" y="14" width="932" height="532" fill="none" stroke="#1B1918" stroke-width="2" />
+            <rect x="22" y="22" width="916" height="516" fill="none" stroke="#1B1918" stroke-width="1" />
+            <line x1="596" y1="26" x2="596" y2="534" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="6,4" />
+
+            <!-- View Titles -->
+            <text x="305" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">VOORAANZICHT — DOORSNEDE A-A (SCHAAL 1:2)</text>
+            <text x="765" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">BOVENAANZICHT (SCHAAL 1:5)</text>
+
+            <!-- ==================== VIEW 1: VOORAANZICHT — DOORSNEDE A-A ==================== -->
+            <!-- Moist Washdown Zone Background -->
+            <rect x="166" y="152" width="278" height="160" rx="6" fill="#E0F2FE" fill-opacity="0.32" stroke="#0284C7" stroke-width="1" stroke-dasharray="5,4" />
+            <text x="305" y="282" text-anchor="middle" font-size="10" font-weight="600" fill="#0369A1" font-family="system-ui, -apple-system, sans-serif">Vochtige afspuitzone</text>
+            <text x="305" y="299" text-anchor="middle" font-size="10" fill="#0369A1" font-family="system-ui, -apple-system, sans-serif">(blank lagerpasvlak)</text>
+
+            <!-- Pos. 1: Welded Transport Frame (40x40x3 Tube + Welded M10 Pads + Fillet Welds) -->
+            <g id="ex5-part-pos1" data-part-group="pos1">
+              <!-- Rear crossbeam (elevation) -->
+              <rect x="161" y="330" width="288" height="36" fill="#DCE3EA" stroke="#1B1918" stroke-width="2.2" />
+              <line x1="161" y1="335" x2="449" y2="335" stroke="#475569" stroke-width="1.1" stroke-dasharray="6,4" />
+              <line x1="161" y1="361" x2="449" y2="361" stroke="#475569" stroke-width="1.1" stroke-dasharray="6,4" />
+              <!-- Left rail in Section A-A -->
+              <rect x="125" y="330" width="36" height="36" fill="url(#ex5-hatch-45)" stroke="#1B1918" stroke-width="2.2" />
+              <rect x="130" y="335" width="26" height="26" fill="#FCFCFD" stroke="#1B1918" stroke-width="1.6" />
+              <!-- Right rail in Section A-A -->
+              <rect x="449" y="330" width="36" height="36" fill="url(#ex5-hatch-45)" stroke="#1B1918" stroke-width="2.2" />
+              <rect x="454" y="335" width="26" height="26" fill="#FCFCFD" stroke="#1B1918" stroke-width="1.6" />
+              <!-- Welded M10 steel mounting pads (t=16 mm) -->
+              <rect x="129" y="316" width="56" height="14" fill="url(#ex5-hatch-45)" stroke="#1B1918" stroke-width="2" />
+              <rect x="425" y="316" width="56" height="14" fill="url(#ex5-hatch-45)" stroke="#1B1918" stroke-width="2" />
+              <!-- Fillet weld seams (a3) -->
+              <polygon points="129,330 123,330 129,324" fill="#1B1918" />
+              <polygon points="185,330 191,330 185,324" fill="#1B1918" />
+              <polygon points="425,330 419,330 425,324" fill="#1B1918" />
+              <polygon points="481,330 487,330 481,324" fill="#1B1918" />
+              <polygon points="161,330 167,330 161,336" fill="#1B1918" />
+              <polygon points="161,366 167,366 161,360" fill="#1B1918" />
+              <polygon points="449,330 443,330 449,336" fill="#1B1918" />
+              <polygon points="449,366 443,366 449,360" fill="#1B1918" />
+              <!-- Weld note -->
+              <polyline points="163,365 174,386 244,386" fill="none" stroke="#334155" stroke-width="1.1" />
+              <text x="178" y="382" font-size="10" font-weight="600" fill="#334155" font-family="system-ui, -apple-system, sans-serif">Hoeklas a3</text>
+            </g>
+
+            <!-- Pos. 2: 2x Montagebeugel / Lagerstoel (Strip 60x10) -->
+            <g id="ex5-part-pos2" data-part-group="pos2">
+              <!-- Left bracket -->
+              <rect x="135" y="304" width="70" height="12" fill="url(#ex5-hatch-135)" stroke="#1B1918" stroke-width="2" />
+              <path d="M 191,304 L 191,182 A 7,7 0 0 1 205,182 L 205,316 L 191,316 Z" fill="url(#ex5-hatch-135)" stroke="#1B1918" stroke-width="2" />
+              <polygon points="174,304 191,304 191,274" fill="#B8C5D4" stroke="#1B1918" stroke-width="1.6" />
+              <!-- Right bracket (mirror across cx=305) -->
+              <rect x="405" y="304" width="70" height="12" fill="url(#ex5-hatch-135)" stroke="#1B1918" stroke-width="2" />
+              <path d="M 405,316 L 405,182 A 7,7 0 0 1 419,182 L 419,304 L 405,304 Z" fill="url(#ex5-hatch-135)" stroke="#1B1918" stroke-width="2" />
+              <polygon points="419,304 436,304 419,274" fill="#B8C5D4" stroke="#1B1918" stroke-width="1.6" />
+            </g>
+
+            <!-- Pos. 4: Gelagerde Looprol (Ø100x160, Half-Cutaway with 6204-2RS Bearings) -->
+            <g id="ex5-part-pos4" data-part-group="pos4">
+              <!-- Lower external half -->
+              <rect x="223" y="210" width="164" height="38" fill="#E2E8F0" stroke="#1B1918" stroke-width="2" />
+              <rect x="223" y="248" width="164" height="10" rx="2" fill="#E5A93B" stroke="#1B1918" stroke-width="1.8" />
+              <!-- Upper section cutaway half -->
+              <rect x="223" y="162" width="164" height="10" rx="2" fill="#E5A93B" stroke="#1B1918" stroke-width="1.8" />
+              <path d="M 223,172 L 387,172 L 387,180 L 365,180 L 365,200 L 245,200 L 245,180 L 223,180 Z" fill="url(#ex5-hatch-fine)" stroke="#1B1918" stroke-width="1.8" />
+              <rect x="254" y="184" width="102" height="14" fill="#FCFCFD" stroke="#1B1918" stroke-width="1.2" />
+              <!-- Left bearing 6204-2RS -->
+              <rect x="225" y="180" width="20" height="5" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.2" />
+              <rect x="225" y="195" width="20" height="5" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.2" />
+              <circle cx="235" cy="190" r="4.8" fill="#F8FAFC" stroke="#1B1918" stroke-width="1.3" />
+              <line x1="226" y1="185" x2="226" y2="195" stroke="#334155" stroke-width="2" />
+              <line x1="244" y1="185" x2="244" y2="195" stroke="#334155" stroke-width="2" />
+              <!-- Right bearing 6204-2RS -->
+              <rect x="365" y="180" width="20" height="5" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.2" />
+              <rect x="365" y="195" width="20" height="5" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.2" />
+              <circle cx="375" cy="190" r="4.8" fill="#F8FAFC" stroke="#1B1918" stroke-width="1.3" />
+              <line x1="366" y1="185" x2="366" y2="195" stroke="#334155" stroke-width="2" />
+              <line x1="384" y1="185" x2="384" y2="195" stroke="#334155" stroke-width="2" />
+            </g>
+
+            <!-- Pos. 3: Looprol-as met spatschermkraag (Solid Unhatched Shaft) -->
+            <g id="ex5-part-pos3" data-part-group="pos3">
+              <polygon points="173,200 437,200 440,203 440,217 437,220 173,220 170,217 170,203" fill="url(#ex5-rvs-grad)" stroke="#1B1918" stroke-width="2" />
+              <rect x="205" y="191" width="12" height="38" fill="url(#ex5-rvs-grad)" stroke="#1B1918" stroke-width="1.8" />
+              <rect x="393" y="191" width="12" height="38" fill="url(#ex5-rvs-grad)" stroke="#1B1918" stroke-width="1.8" />
+              <!-- RVS retaining circlips -->
+              <rect x="184" y="196" width="4" height="28" fill="#64748B" stroke="#1B1918" stroke-width="1" />
+              <rect x="422" y="196" width="4" height="28" fill="#64748B" stroke="#1B1918" stroke-width="1" />
+              <!-- Shaft centerline (04.1) -->
+              <line x1="154" y1="210" x2="456" y2="210" stroke="#1B1918" stroke-width="1.1" stroke-dasharray="14,4,2,4" />
+            </g>
+
+            <!-- Pos. 6: Vlakke sluitringen (2 mm thin edges) -->
+            <g id="ex5-part-pos6" data-part-group="pos6">
+              <rect x="144" y="300" width="28" height="4" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.6" />
+              <rect x="438" y="300" width="28" height="4" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.6" />
+            </g>
+
+            <!-- Pos. 5: Zeskantbouten M10x35 (Full thread, unhatched!) -->
+            <g id="ex5-part-pos5" data-part-group="pos5">
+              <!-- Left bolt -->
+              <rect x="147" y="290" width="22" height="10" rx="1" fill="#94A3B8" stroke="#1B1918" stroke-width="1.8" />
+              <line x1="153" y1="290" x2="153" y2="300" stroke="#1B1918" stroke-width="1.2" />
+              <line x1="163" y1="290" x2="163" y2="300" stroke="#1B1918" stroke-width="1.2" />
+              <polygon points="152,304 164,304 164,340 162,342 154,342 152,340" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.6" />
+              <line x1="154" y1="304" x2="154" y2="342" stroke="#1B1918" stroke-width="0.9" />
+              <line x1="162" y1="304" x2="162" y2="342" stroke="#1B1918" stroke-width="0.9" />
+              <line x1="158" y1="280" x2="158" y2="352" stroke="#1B1918" stroke-width="1" stroke-dasharray="10,3,2,3" />
+              <!-- Right bolt -->
+              <rect x="441" y="290" width="22" height="10" rx="1" fill="#94A3B8" stroke="#1B1918" stroke-width="1.8" />
+              <line x1="447" y1="290" x2="447" y2="300" stroke="#1B1918" stroke-width="1.2" />
+              <line x1="457" y1="290" x2="457" y2="300" stroke="#1B1918" stroke-width="1.2" />
+              <polygon points="446,304 458,304 458,340 456,342 448,342 446,340" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.6" />
+              <line x1="448" y1="304" x2="448" y2="342" stroke="#1B1918" stroke-width="0.9" />
+              <line x1="456" y1="304" x2="456" y2="342" stroke="#1B1918" stroke-width="0.9" />
+              <line x1="452" y1="280" x2="452" y2="352" stroke="#1B1918" stroke-width="1" stroke-dasharray="10,3,2,3" />
+            </g>
+
+            <!-- View 1 Overall Dimension Line (420) -->
+            <line x1="125" y1="368" x2="125" y2="514" stroke="#334155" stroke-width="1.1" />
+            <line x1="485" y1="368" x2="485" y2="514" stroke="#334155" stroke-width="1.1" />
+            <line x1="125" y1="506" x2="485" y2="506" stroke="#1B1918" stroke-width="1.2" marker-start="url(#ex5-arrow)" marker-end="url(#ex5-arrow)" />
+            <text x="305" y="497" text-anchor="middle" font-size="11" font-weight="600" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">420 (koker 40×40×3)</text>
+
+            <!-- ==================== VIEW 2: BOVENAANZICHT (SCHAAL 1:5) ==================== -->
+            <g aria-label="Bovenaanzicht van gelast 420 bij 420 frame met 4 bouten en looprol">
+              <!-- Square welded frame 420x420 with 45° miters -->
+              <rect x="670" y="88" width="190" height="190" fill="#DCE3EA" stroke="#1B1918" stroke-width="2" />
+              <rect x="688" y="106" width="154" height="154" fill="#FCFCFD" stroke="#1B1918" stroke-width="1.6" />
+              <line x1="670" y1="88" x2="688" y2="106" stroke="#1B1918" stroke-width="1.6" />
+              <line x1="860" y1="88" x2="842" y2="106" stroke="#1B1918" stroke-width="1.6" />
+              <line x1="670" y1="278" x2="688" y2="260" stroke="#1B1918" stroke-width="1.6" />
+              <line x1="860" y1="278" x2="842" y2="260" stroke="#1B1918" stroke-width="1.6" />
+              <!-- 2x Montagebeugels -->
+              <rect x="674" y="146" width="40" height="74" fill="#C8D3DF" stroke="#1B1918" stroke-width="1.6" />
+              <rect x="816" y="146" width="40" height="74" fill="#C8D3DF" stroke="#1B1918" stroke-width="1.6" />
+              <!-- 4x Bolt + Washer pairs (2 per bracket) -->
+              <g>
+                <circle cx="688" cy="160" r="8" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.1" />
+                <polygon points="693.5,160 690.75,164.76 685.25,164.76 682.5,160 685.25,155.24 690.75,155.24" fill="#94A3B8" stroke="#1B1918" stroke-width="1.2" />
+                <circle cx="688" cy="206" r="8" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.1" />
+                <polygon points="693.5,206 690.75,210.76 685.25,210.76 682.5,206 685.25,201.24 690.75,201.24" fill="#94A3B8" stroke="#1B1918" stroke-width="1.2" />
+                <circle cx="842" cy="160" r="8" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.1" />
+                <polygon points="847.5,160 844.75,164.76 839.25,164.76 836.5,160 839.25,155.24 844.75,155.24" fill="#94A3B8" stroke="#1B1918" stroke-width="1.2" />
+                <circle cx="842" cy="206" r="8" fill="#CBD5E1" stroke="#1B1918" stroke-width="1.1" />
+                <polygon points="847.5,206 844.75,210.76 839.25,210.76 836.5,206 839.25,201.24 844.75,201.24" fill="#94A3B8" stroke="#1B1918" stroke-width="1.2" />
+              </g>
+              <!-- 1x Looprol-as (L_netto = 280) -->
+              <rect x="700" y="178" width="130" height="10" fill="url(#ex5-rvs-grad)" stroke="#1B1918" stroke-width="1.5" />
+              <!-- 1x Gelagerde looprol -->
+              <rect x="724" y="156" width="82" height="54" rx="2" fill="#E2E8F0" stroke="#1B1918" stroke-width="1.8" />
+              <rect x="724" y="156" width="82" height="6" fill="#E5A93B" stroke="#1B1918" stroke-width="1.3" />
+              <rect x="724" y="204" width="82" height="6" fill="#E5A93B" stroke="#1B1918" stroke-width="1.3" />
+              <!-- Centerline A-A -->
+              <line x1="654" y1="183" x2="872" y2="183" stroke="#1B1918" stroke-width="1.1" stroke-dasharray="14,4,2,4" />
+              <!-- Top dim 420 -->
+              <line x1="670" y1="86" x2="670" y2="68" stroke="#334155" stroke-width="1.1" />
+              <line x1="860" y1="86" x2="860" y2="68" stroke="#334155" stroke-width="1.1" />
+              <line x1="670" y1="73" x2="860" y2="73" stroke="#1B1918" stroke-width="1.1" marker-start="url(#ex5-arrow)" marker-end="url(#ex5-arrow)" />
+              <text x="765" y="67" text-anchor="middle" font-size="11" font-weight="600" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">420</text>
+              <!-- Right dim 420 -->
+              <line x1="862" y1="88" x2="892" y2="88" stroke="#334155" stroke-width="1.1" />
+              <line x1="862" y1="278" x2="892" y2="278" stroke="#334155" stroke-width="1.1" />
+              <line x1="886" y1="88" x2="886" y2="278" stroke="#1B1918" stroke-width="1.1" marker-start="url(#ex5-arrow)" marker-end="url(#ex5-arrow)" />
+              <text x="903" y="183" text-anchor="middle" font-size="11" font-weight="600" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif" transform="rotate(-90 903 183)">420</text>
+              <!-- Bottom dim 280 (looprol-as) -->
+              <line x1="700" y1="190" x2="700" y2="278" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="3,3" />
+              <line x1="830" y1="190" x2="830" y2="278" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="3,3" />
+              <line x1="700" y1="278" x2="700" y2="309" stroke="#334155" stroke-width="1.1" />
+              <line x1="830" y1="278" x2="830" y2="309" stroke="#334155" stroke-width="1.1" />
+              <line x1="700" y1="303" x2="830" y2="303" stroke="#1B1918" stroke-width="1.1" marker-start="url(#ex5-arrow)" marker-end="url(#ex5-arrow)" />
+              <text x="765" y="297" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">280 (looprol-as)</text>
+              <!-- Non-spoiler summary notes -->
+              <text x="765" y="325" text-anchor="middle" font-size="10" fill="#334155" font-family="system-ui, -apple-system, sans-serif">4× bout + ring (2 per beugel)</text>
+              <text x="765" y="342" text-anchor="middle" font-size="10" fill="#334155" font-family="system-ui, -apple-system, sans-serif">4× koker 40×40×3 (45°-verstek)</text>
+            </g>
+
+            <!-- ==================== ISO 128-22 / ISO 6433 LEGEND BOX ==================== -->
+            <g aria-label="Legenda ISO 128-22 en ISO 6433">
+              <rect x="610" y="354" width="322" height="60" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+              <text x="620" y="370" font-size="10" font-weight="700" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">LEGENDA ISO 128-22 / ISO 6433</text>
+              <circle cx="626" cy="385" r="3.5" fill="#1B1918" />
+              <text x="638" y="389" font-size="10" fill="#334155" font-family="system-ui, -apple-system, sans-serif">Stip in vlak (massief onderdeel)</text>
+              <line x1="619" y1="403" x2="633" y2="403" stroke="#1B1918" stroke-width="1.4" marker-end="url(#ex5-arrow)" />
+              <text x="638" y="407" font-size="10" fill="#334155" font-family="system-ui, -apple-system, sans-serif">Pijl op rand (dunne ring / bout)</text>
+            </g>
+
+            <!-- ==================== ISO 7200 TITLE BLOCK (ONDERHOEK) ==================== -->
+            <g aria-label="Onderhoek volgens NEN-EN-ISO 7200 met Europees projectiesymbool">
+              <rect x="610" y="422" width="328" height="116" fill="#FFFFFF" stroke="#1B1918" stroke-width="1.8" />
+              <line x1="610" y1="449" x2="938" y2="449" stroke="#1B1918" stroke-width="1" />
+              <line x1="610" y1="476" x2="938" y2="476" stroke="#1B1918" stroke-width="1" />
+              <line x1="610" y1="506" x2="938" y2="506" stroke="#1B1918" stroke-width="1" />
+              <line x1="824" y1="449" x2="824" y2="538" stroke="#1B1918" stroke-width="1" />
+              <line x1="732" y1="476" x2="732" y2="506" stroke="#1B1918" stroke-width="1" />
+              <!-- Row 1 -->
+              <text x="620" y="440" font-size="10.5" font-weight="700" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">SAMENSTELLING: TRANSPORTFRAME</text>
+              <!-- Row 2 -->
+              <text x="620" y="466" font-size="10" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">Tek.nr: TF-2026-05</text>
+              <text x="834" y="466" font-size="10" font-weight="700" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">Rev: A</text>
+              <!-- Row 3 -->
+              <text x="620" y="495" font-size="10" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">ISO 6433 / 7573</text>
+              <text x="740" y="495" font-size="10" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">1:2 / 1:5</text>
+              <!-- ISO 5456-2 First-Angle (European) Projection Symbol: cone LEFT (narrow left), circles RIGHT -->
+              <line x1="834" y1="491" x2="918" y2="491" stroke="#475569" stroke-width="0.9" stroke-dasharray="6,2,1.5,2" />
+              <line x1="898" y1="478" x2="898" y2="504" stroke="#475569" stroke-width="0.9" stroke-dasharray="6,2,1.5,2" />
+              <polygon points="842,486 870,481 870,501 842,496" fill="none" stroke="#1B1918" stroke-width="1.3" />
+              <circle cx="898" cy="491" r="10" fill="none" stroke="#1B1918" stroke-width="1.3" />
+              <circle cx="898" cy="491" r="5" fill="none" stroke="#1B1918" stroke-width="1.3" />
+              <!-- Row 4 -->
+              <text x="620" y="526" font-size="10" font-weight="600" fill="#1B1918" font-family="system-ui, -apple-system, sans-serif">MBO College Westpoort</text>
+              <text x="928" y="526" text-anchor="end" font-size="10" fill="#334155" font-family="system-ui, -apple-system, sans-serif">Blad 1/1 · A3</text>
+            </g>
+
+            <!-- ==================== 6 LEADER LINES (SEPARATE SO BALLOON BBOX CENTERS ON HIT CIRCLE) ==================== -->
+            <g id="ex5-leader-pos1" class="ex5-leader-group" data-leader-for="1" pointer-events="none">
+              <line class="ex5-leader-line" x1="319.7" y1="417.1" x2="294" y2="348" stroke="#1B1918" stroke-width="1.5" />
+              <circle class="ex5-leader-dot" cx="294" cy="348" r="3.5" fill="#1B1918" />
+            </g>
+            <g id="ex5-leader-pos2" class="ex5-leader-group" data-leader-for="2" pointer-events="none">
+              <line class="ex5-leader-line" x1="455.8" y1="104.0" x2="412" y2="190" stroke="#1B1918" stroke-width="1.5" />
+              <circle class="ex5-leader-dot" cx="412" cy="190" r="3.5" fill="#1B1918" />
+            </g>
+            <g id="ex5-leader-pos3" class="ex5-leader-group" data-leader-for="3" pointer-events="none">
+              <line class="ex5-leader-line" x1="159.6" y1="105.6" x2="181" y2="210" stroke="#1B1918" stroke-width="1.5" />
+              <circle class="ex5-leader-dot" cx="181" cy="210" r="3.5" fill="#1B1918" />
+            </g>
+            <g id="ex5-leader-pos4" class="ex5-leader-group" data-leader-for="4" pointer-events="none">
+              <line class="ex5-leader-line" x1="321.9" y1="105.5" x2="305" y2="178" stroke="#1B1918" stroke-width="1.5" />
+              <circle class="ex5-leader-dot" cx="305" cy="178" r="3.5" fill="#1B1918" />
+            </g>
+            <g id="ex5-leader-pos5" class="ex5-leader-group" data-leader-for="5" pointer-events="none">
+              <line class="ex5-leader-line" x1="84.3" y1="263.6" x2="148" y2="293" stroke="#1B1918" stroke-width="1.5" marker-end="url(#ex5-arrow)" />
+            </g>
+            <g id="ex5-leader-pos6" class="ex5-leader-group" data-leader-for="6" pointer-events="none">
+              <line class="ex5-leader-line" x1="528.5" y1="265.1" x2="466" y2="302" stroke="#1B1918" stroke-width="1.5" marker-end="url(#ex5-arrow)" />
+            </g>
+
+            <!-- ==================== 6 INTERACTIVE BALLOON SLOTS (0 CROSSINGS, >=44px HIT TARGETS) ==================== -->
+            <!-- Slot 1: Transportframe (dot on surface) -->
+            <g id="ex5-slot-pos1" class="ex5-balloon-slot" data-slot-pos="1" data-terminator="dot" data-placed="false" data-interactive="true" role="button" tabindex="0" aria-label="Ballonpositie onderaan — verwijzingslijn met stip in onderframe">
+              <circle cx="326" cy="434" r="34" fill="transparent" pointer-events="all" />
+              <circle class="ex5-balloon-circle" cx="326" cy="434" r="18" />
+              <text class="ex5-balloon-text" x="326" y="439" text-anchor="middle" font-size="14" font-family="system-ui, -apple-system, sans-serif">?</text>
+            </g>
+
+            <!-- Slot 2: Montagebeugel (dot on surface) -->
+            <g id="ex5-slot-pos2" class="ex5-balloon-slot" data-slot-pos="2" data-terminator="dot" data-placed="false" data-interactive="true" role="button" tabindex="0" aria-label="Ballonpositie rechtsboven — verwijzingslijn met stip in staande beugel">
+              <circle cx="464" cy="88" r="34" fill="transparent" pointer-events="all" />
+              <circle class="ex5-balloon-circle" cx="464" cy="88" r="18" />
+              <text class="ex5-balloon-text" x="464" y="93" text-anchor="middle" font-size="14" font-family="system-ui, -apple-system, sans-serif">?</text>
+            </g>
+
+            <!-- Slot 3: Looprol-as (dot on surface) -->
+            <g id="ex5-slot-pos3" class="ex5-balloon-slot" data-slot-pos="3" data-terminator="dot" data-placed="false" data-interactive="true" role="button" tabindex="0" aria-label="Ballonpositie linksboven — verwijzingslijn met stip in horizontale as">
+              <circle cx="156" cy="88" r="34" fill="transparent" pointer-events="all" />
+              <circle class="ex5-balloon-circle" cx="156" cy="88" r="18" />
+              <text class="ex5-balloon-text" x="156" y="93" text-anchor="middle" font-size="14" font-family="system-ui, -apple-system, sans-serif">?</text>
+            </g>
+
+            <!-- Slot 4: Gelagerde looprol (dot on surface) -->
+            <g id="ex5-slot-pos4" class="ex5-balloon-slot" data-slot-pos="4" data-terminator="dot" data-placed="false" data-interactive="true" role="button" tabindex="0" aria-label="Ballonpositie middenboven — verwijzingslijn met stip in loopwiel">
+              <circle cx="326" cy="88" r="34" fill="transparent" pointer-events="all" />
+              <circle class="ex5-balloon-circle" cx="326" cy="88" r="18" />
+              <text class="ex5-balloon-text" x="326" y="93" text-anchor="middle" font-size="14" font-family="system-ui, -apple-system, sans-serif">?</text>
+            </g>
+
+            <!-- Slot 5: Zeskantbout M10x35 (arrow on bolt head edge) -->
+            <g id="ex5-slot-pos5" class="ex5-balloon-slot" data-slot-pos="5" data-terminator="arrow" data-placed="false" data-interactive="true" role="button" tabindex="0" aria-label="Ballonpositie links — verwijzingslijn met pijl op rand van boutkop">
+              <circle cx="68" cy="256" r="34" fill="transparent" pointer-events="all" />
+              <circle class="ex5-balloon-circle" cx="68" cy="256" r="18" />
+              <text class="ex5-balloon-text" x="68" y="261" text-anchor="middle" font-size="14" font-family="system-ui, -apple-system, sans-serif">?</text>
+            </g>
+
+            <!-- Slot 6: Vlakke sluitring (arrow on thin 2 mm washer edge) -->
+            <g id="ex5-slot-pos6" class="ex5-balloon-slot" data-slot-pos="6" data-terminator="arrow" data-placed="false" data-interactive="true" role="button" tabindex="0" aria-label="Ballonpositie rechts — verwijzingslijn met pijl op dunne rand onder boutkop">
+              <circle cx="544" cy="256" r="34" fill="transparent" pointer-events="all" />
+              <circle class="ex5-balloon-circle" cx="544" cy="256" r="18" />
+              <text class="ex5-balloon-text" x="544" y="261" text-anchor="middle" font-size="14" font-family="system-ui, -apple-system, sans-serif">?</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- WERKORDER REFERENCE CARD (Always visible, never hover-only) -->
+      <section class="bg-[#1B1918] text-white rounded-xl p-4 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">
+            Werkorder #WO-2026-408 — Zaagvoorschrift &amp; Gebruiksomgeving
+          </h2>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold bg-[#ED1A3B] text-white">
+            Vochtige afspuitzone
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs sm:text-sm text-slate-200">
+          <div class="bg-white/10 rounded-lg p-2.5">
+            <p class="font-bold text-white">Pos. 1 — Framekoker 40×40×3</p>
+            <p>Vierkant gelast frame 420×420 mm (45°-verstek). Zaagtoeslag: <strong>+10 mm</strong> per koker.</p>
+          </div>
+          <div class="bg-white/10 rounded-lg p-2.5">
+            <p class="font-bold text-white">Pos. 2 — Montagebeugel 60×10</p>
+            <p>2 identieke beugels (links &amp; rechts). Uitgeslagen nettolengte: <strong>140 mm</strong>. Zaagtoeslag: <strong>+5 mm</strong>.</p>
+          </div>
+          <div class="bg-white/10 rounded-lg p-2.5">
+            <p class="font-bold text-white">Pos. 3 — Looprol-as Ø25</p>
+            <p>Blank lagerpasvlak Ø20 h6 in <strong>vochtige afspuitzone</strong>. Netto: <strong>280 mm</strong>. Afsteek-/zaagtoeslag: <strong>+10 mm</strong>.</p>
+          </div>
+          <div class="bg-white/10 rounded-lg p-2.5">
+            <p class="font-bold text-white">Pos. 5 &amp; 6 — Bevestiging M10</p>
+            <p>Beugelvoet (10 mm) + ring (2 mm) op gecoate S235JR draadplaat + kokerwand (19 mm M10-draad).</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 border-t border-white/15 pt-2">
+          <strong>Normnoot NEN-EN-ISO 7573:</strong> Op een tekening direct boven de onderhoek lees je de stuklijst van onder naar boven (Pos. 1 onderaan); als los stuklijstdocument bij een werkorder lees je van boven naar beneden (Pos. 1 bovenaan).
+        </p>
+      </section>
+
+      <!-- STEP 2A: Interactive BOM Quantities & Bruto Cutting Lengths -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B1918]">
+              Stap 2A — Stuklijst (NEN-EN-ISO 7573): Aantallen &amp; Bruto zaaglengtes
+            </h2>
+            <p class="text-sm text-slate-600">
+              Lees de aantallen af uit het <strong>voor- en bovenaanzicht</strong> en bereken per zaagdeel <strong>L<sub>bruto</sub> = L<sub>netto</sub> + zaagtoeslag</strong> (komma of punt toegestaan).
+            </p>
+          </div>
+          <span id="ex5-step2a-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 whitespace-nowrap shrink-0">
+            Open
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800 border-y border-slate-300">
+                <th class="py-2.5 px-2.5 text-left font-bold">Pos.</th>
+                <th class="py-2.5 px-2.5 text-left font-bold">Benaming</th>
+                <th class="py-2.5 px-2.5 text-center font-bold">Aantal (st)</th>
+                <th class="py-2.5 px-2.5 text-center font-bold">L<sub>netto</sub> (mm)</th>
+                <th class="py-2.5 px-2.5 text-center font-bold">Zaagtoeslag</th>
+                <th class="py-2.5 px-2.5 text-center font-bold">L<sub>bruto</sub> (mm)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2.5 px-2.5 font-bold text-[#1B1918]">1</td>
+                <td class="py-2.5 px-2.5 font-medium">Framekoker 40×40×3 (gelast frame, 45°-verstek)</td>
+                <td class="py-2.5 px-2.5 text-center">
+                  <label for="ex5-qty-1" class="sr-only">Aantal stuks Positie 1 framekoker</label>
+                  <input id="ex5-qty-1" data-bom-field="qty-1" data-expected="4" type="text" inputmode="decimal" autocomplete="off" placeholder="st" class="min-h-[44px] min-w-[76px] w-20 text-center rounded-lg border-2 border-slate-300 bg-white px-2 font-semibold focus:border-[#ED1A3B] focus:outline-none">
+                </td>
+                <td class="py-2.5 px-2.5 text-center font-mono">420</td>
+                <td class="py-2.5 px-2.5 text-center font-mono text-slate-700">+10 mm</td>
+                <td class="py-2.5 px-2.5 text-center">
+                  <label for="ex5-bruto-1" class="sr-only">Bruto zaaglengte Positie 1 in millimeter</label>
+                  <input id="ex5-bruto-1" data-bom-field="bruto-1" data-expected="430" type="text" inputmode="decimal" autocomplete="off" placeholder="mm" class="min-h-[44px] min-w-[84px] w-24 text-center rounded-lg border-2 border-slate-300 bg-white px-2 font-semibold focus:border-[#ED1A3B] focus:outline-none">
+                </td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-bold text-[#1B1918]">2</td>
+                <td class="py-2.5 px-2.5 font-medium">Montagebeugel / lagerstoel (strip 60×10)</td>
+                <td class="py-2.5 px-2.5 text-center">
+                  <label for="ex5-qty-2" class="sr-only">Aantal stuks Positie 2 montagebeugel</label>
+                  <input id="ex5-qty-2" data-bom-field="qty-2" data-expected="2" type="text" inputmode="decimal" autocomplete="off" placeholder="st" class="min-h-[44px] min-w-[76px] w-20 text-center rounded-lg border-2 border-slate-300 bg-white px-2 font-semibold focus:border-[#ED1A3B] focus:outline-none">
+                </td>
+                <td class="py-2.5 px-2.5 text-center font-mono">140</td>
+                <td class="py-2.5 px-2.5 text-center font-mono text-slate-700">+5 mm</td>
+                <td class="py-2.5 px-2.5 text-center">
+                  <label for="ex5-bruto-2" class="sr-only">Bruto zaaglengte Positie 2 in millimeter</label>
+                  <input id="ex5-bruto-2" data-bom-field="bruto-2" data-expected="145" type="text" inputmode="decimal" autocomplete="off" placeholder="mm" class="min-h-[44px] min-w-[84px] w-24 text-center rounded-lg border-2 border-slate-300 bg-white px-2 font-semibold focus:border-[#ED1A3B] focus:outline-none">
+                </td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-bold text-[#1B1918]">3</td>
+                <td class="py-2.5 px-2.5 font-medium">Looprol-as met spatschermkraag (rondstaf Ø25)</td>
+                <td class="py-2.5 px-2.5 text-center font-semibold text-slate-700">1 st</td>
+                <td class="py-2.5 px-2.5 text-center font-mono">280</td>
+                <td class="py-2.5 px-2.5 text-center font-mono text-slate-700">+10 mm</td>
+                <td class="py-2.5 px-2.5 text-center">
+                  <label for="ex5-bruto-3" class="sr-only">Bruto zaaglengte Positie 3 in millimeter</label>
+                  <input id="ex5-bruto-3" data-bom-field="bruto-3" data-expected="290" type="text" inputmode="decimal" autocomplete="off" placeholder="mm" class="min-h-[44px] min-w-[84px] w-24 text-center rounded-lg border-2 border-slate-300 bg-white px-2 font-semibold focus:border-[#ED1A3B] focus:outline-none">
+                </td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-2.5 px-2.5 font-bold text-[#1B1918]">4</td>
+                <td class="py-2.5 px-2.5 font-medium">Gelagerde looprol (Ø100×160, kogellager 6204-2RS)</td>
+                <td class="py-2.5 px-2.5 text-center font-semibold text-slate-700">1 st</td>
+                <td class="py-2.5 px-2.5 text-center text-slate-500">n.v.t.</td>
+                <td class="py-2.5 px-2.5 text-center text-slate-500">—</td>
+                <td class="py-2.5 px-2.5 text-center text-slate-600 font-medium">Koopdeel</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-bold text-[#1B1918]">5</td>
+                <td class="py-2.5 px-2.5 font-medium">Zeskantbout (M10, montagebeugel op frame)</td>
+                <td class="py-2.5 px-2.5 text-center">
+                  <label for="ex5-qty-5" class="sr-only">Aantal stuks Positie 5 zeskantbout</label>
+                  <input id="ex5-qty-5" data-bom-field="qty-5" data-expected="4" type="text" inputmode="decimal" autocomplete="off" placeholder="st" class="min-h-[44px] min-w-[76px] w-20 text-center rounded-lg border-2 border-slate-300 bg-white px-2 font-semibold focus:border-[#ED1A3B] focus:outline-none">
+                </td>
+                <td class="py-2.5 px-2.5 text-center text-slate-500">n.v.t.</td>
+                <td class="py-2.5 px-2.5 text-center text-slate-500">—</td>
+                <td class="py-2.5 px-2.5 text-center text-slate-600 font-medium">Normdeel</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-bold text-[#1B1918]">6</td>
+                <td class="py-2.5 px-2.5 font-medium">Vlakke sluitring (onder M10-boutkop)</td>
+                <td class="py-2.5 px-2.5 text-center">
+                  <label for="ex5-qty-6" class="sr-only">Aantal stuks Positie 6 vlakke sluitring</label>
+                  <input id="ex5-qty-6" data-bom-field="qty-6" data-expected="4" type="text" inputmode="decimal" autocomplete="off" placeholder="st" class="min-h-[44px] min-w-[76px] w-20 text-center rounded-lg border-2 border-slate-300 bg-white px-2 font-semibold focus:border-[#ED1A3B] focus:outline-none">
+                </td>
+                <td class="py-2.5 px-2.5 text-center text-slate-500">n.v.t.</td>
+                <td class="py-2.5 px-2.5 text-center text-slate-500">—</td>
+                <td class="py-2.5 px-2.5 text-center text-slate-600 font-medium">Normdeel</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+          <p class="text-sm text-slate-700">
+            Totaal bruto kokerprofiel Pos. 1: <strong id="ex5-total-stock" class="text-[#1B1918]">—</strong>
+          </p>
+          <button
+            id="ex5-check-zaag"
+            type="button"
+            class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#ED1A3B] hover:bg-[#C81431] text-white text-sm font-bold shadow-sm transition"
+          >
+            Controleer aantallen &amp; zaaglengtes
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2B: Material & Standard Part Codification -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-wrap md:flex-nowrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-[#1B1918]">
+              Stap 2B — Materiaalkeuze &amp; Normdeelcodering (EN 10025 / EN 10088 / ISO 4017 / ISO 7089)
+            </h2>
+            <p class="text-sm text-slate-600">
+              Kies de juiste materiaal- en normdeelcodering voor de stuklijst. Let op kostenbewustzijn, corrosiebestendigheid in de vochtige afspuitzone en galvanisch veilige combinaties.
+            </p>
+          </div>
+          <span id="ex5-step2b-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 whitespace-nowrap shrink-0">
+            Open
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="ex5-mat-frame" class="block text-sm font-bold text-[#1B1918]">
+              Pos. 1 &amp; 2 — Gelast transportframe &amp; montagebeugels (draagconstructie)
+            </label>
+            <select id="ex5-mat-frame" data-mat-field="frame" class="min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-[#ED1A3B] focus:outline-none">
+              <option value="">— Kies materiaalcodering —</option>
+              <option value="s235jr-gecoat">S235JR (EN 10025-2) — gecoat constructiestaal</option>
+              <option value="rvs316">RVS 316L / 1.4404 (EN 10088) — zuurbestendig RVS</option>
+              <option value="s235jr-blank">S235JR (EN 10025-2) — onbehandeld (blank staal)</option>
+              <option value="alu6060">EN-AW 6060 — ongelegeerd aluminiumprofiel</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ex5-mat-as" class="block text-sm font-bold text-[#1B1918]">
+              Pos. 3 — Looprol-as met spatschermkraag (blank lagerpasvlak in vochtige afspuitzone)
+            </label>
+            <select id="ex5-mat-as" data-mat-field="as" class="min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-[#ED1A3B] focus:outline-none">
+              <option value="">— Kies materiaalcodering —</option>
+              <option value="s235jr-blank">S235JR (EN 10025-2) — onbehandeld constructiestaal</option>
+              <option value="rvs304">RVS 304 / 1.4301 (EN 10088) — roestvast staal</option>
+              <option value="s235jr-gecoat">S235JR (EN 10025-2) — poedergecoat</option>
+              <option value="c45">C45 (EN 10083) — ongelegeerd machinestaal</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ex5-norm-bout" class="block text-sm font-bold text-[#1B1918]">
+              Pos. 5 — Zeskantbout op gecoate S235JR montagebeugel (12 mm klem + 19 mm M10-draad)
+            </label>
+            <select id="ex5-norm-bout" data-mat-field="bout" class="min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-[#ED1A3B] focus:outline-none">
+              <option value="">— Kies normdeelcodering —</option>
+              <option value="iso4014-88">M10×35 ISO 4014 - 8.8 (deeldraad, gladde schacht)</option>
+              <option value="iso4017-46">M10×35 ISO 4017 - 4.6 (lage sterkteklasse)</option>
+              <option value="iso4017-88">M10×35 ISO 4017 - 8.8 (voldraad, s = 16 mm)</option>
+              <option value="iso4017-20">M10×20 ISO 4017 - 8.8 (lengte 20 mm)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ex5-norm-ring" class="block text-sm font-bold text-[#1B1918]">
+              Pos. 6 — Vlakke sluitring onder M10-boutkop op gecoate montagebeugel
+            </label>
+            <select id="ex5-norm-ring" data-mat-field="ring" class="min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-[#ED1A3B] focus:outline-none">
+              <option value="">— Kies normdeelcodering —</option>
+              <option value="iso7089-12">ISO 7089 - 12 (sluitring M12, Ø13×24×2,5 mm)</option>
+              <option value="iso7089-10">ISO 7089 - 10 (vlakke sluitring 10,5×20×2,0 mm)</option>
+              <option value="iso7093-10">ISO 7093 - 10 (carrosseriering Ø10,5×30×2,5 mm)</option>
+              <option value="geen-ring">Geen sluitring nodig (boutkop direct op lak)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-200">
+          <button
+            id="ex5-check-materials"
+            type="button"
+            class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#ED1A3B] hover:bg-[#C81431] text-white text-sm font-bold shadow-sm transition"
+          >
+            Controleer materialen &amp; normdelen
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2C: Werkplaats-bestelbon Procurement Error Cleanup -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B1918]">
+              Stap 2C — Werkplaats-bestelbon (#BB-2026-408) controleren vóór vrijgave
+            </h2>
+            <p class="text-sm text-slate-600">
+              Controleer elke concept-bestelregel op overeenkomst met tekening, werkorder en <strong>Machinerichtlijn 2006/42/EG</strong>. Keur correcte regels goed en herstel de 3 kostbare/onveilige bestelfouten.
+            </p>
+          </div>
+          <span id="ex5-step2c-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 whitespace-nowrap shrink-0">
+            0 / 6 gecontroleerd
+          </span>
+        </div>
+
+        <div id="ex5-order-list" class="space-y-3">
+          <!-- Row 1: FAULTY (Netto 420 instead of Bruto 430) -->
+          <div id="ex5-order-row-1" data-order-row="1" data-order-faulty="true" data-order-resolved="false" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#1B1918] text-white text-xs font-bold">Regel 1 · Pos. 1</span>
+                  <span id="ex5-order-status-1" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold">Te controleren</span>
+                </div>
+                <p id="ex5-order-draft-1" class="text-sm font-semibold text-[#1B1918]">4× koker 40×40×3 S235JR (gecoat), zaaglengte L = 420 mm</p>
+                <p id="ex5-order-fixed-1" hidden class="text-sm font-bold text-emerald-800">→ 4× koker 40×40×3 S235JR (gecoat), L<sub>bruto</sub> = 430 mm (totaal 1720 mm bruto)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="ex5-order-ok-1" data-order-action="ok" data-order-id="1" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-white hover:border-emerald-600 text-sm font-semibold text-[#1B1918] transition">
+                  ✓ Akkoord
+                </button>
+                <button type="button" id="ex5-order-fix-1" data-order-action="fix" data-order-id="1" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-[#ED1A3B] bg-white hover:bg-rose-50 text-sm font-semibold text-[#C81431] transition">
+                  ⚠ Fout — Corrigeren
+                </button>
+              </div>
+            </div>
+            <div id="ex5-order-panel-1" data-order-fix-panel="1" hidden class="pt-2.5 border-t border-slate-200 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wide text-[#C81431]">Kies de juiste herstelactie voor Regel 1:</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <button type="button" id="ex5-order-choice-1a" data-order-fix-choice="1" data-choice-key="correct" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Corrigeer naar L<sub>bruto</sub> = 430 mm (totaal 1720 mm bruto)
+                </button>
+                <button type="button" id="ex5-order-choice-1b" data-order-fix-choice="1" data-choice-key="wrong-qty" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Bestel 2× koker van 420 mm
+                </button>
+                <button type="button" id="ex5-order-choice-1c" data-order-fix-choice="1" data-choice-key="wrong-profile" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Wijzig naar lichtere koker 30×30×2
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: CORRECT -->
+          <div id="ex5-order-row-2" data-order-row="2" data-order-faulty="false" data-order-resolved="false" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#1B1918] text-white text-xs font-bold">Regel 2 · Pos. 2</span>
+                  <span id="ex5-order-status-2" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold">Te controleren</span>
+                </div>
+                <p id="ex5-order-draft-2" class="text-sm font-semibold text-[#1B1918]">2× strip 60×10 S235JR (gecoat), L<sub>bruto</sub> = 145 mm</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="ex5-order-ok-2" data-order-action="ok" data-order-id="2" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-white hover:border-emerald-600 text-sm font-semibold text-[#1B1918] transition">
+                  ✓ Akkoord
+                </button>
+                <button type="button" id="ex5-order-fix-2" data-order-action="fix" data-order-id="2" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-[#ED1A3B] bg-white hover:bg-rose-50 text-sm font-semibold text-[#C81431] transition">
+                  ⚠ Fout — Corrigeren
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: FAULTY (Untreated S235JR in moist zone) -->
+          <div id="ex5-order-row-3" data-order-row="3" data-order-faulty="true" data-order-resolved="false" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#1B1918] text-white text-xs font-bold">Regel 3 · Pos. 3</span>
+                  <span id="ex5-order-status-3" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold">Te controleren</span>
+                </div>
+                <p id="ex5-order-draft-3" class="text-sm font-semibold text-[#1B1918]">1× rondstaf Ø25 S235JR (onbehandeld), L<sub>bruto</sub> = 290 mm</p>
+                <p id="ex5-order-fixed-3" hidden class="text-sm font-bold text-emerald-800">→ 1× rondstaf Ø25 RVS 304 / 1.4301 (EN 10088), L<sub>bruto</sub> = 290 mm</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="ex5-order-ok-3" data-order-action="ok" data-order-id="3" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-white hover:border-emerald-600 text-sm font-semibold text-[#1B1918] transition">
+                  ✓ Akkoord
+                </button>
+                <button type="button" id="ex5-order-fix-3" data-order-action="fix" data-order-id="3" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-[#ED1A3B] bg-white hover:bg-rose-50 text-sm font-semibold text-[#C81431] transition">
+                  ⚠ Fout — Corrigeren
+                </button>
+              </div>
+            </div>
+            <div id="ex5-order-panel-3" data-order-fix-panel="3" hidden class="pt-2.5 border-t border-slate-200 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wide text-[#C81431]">Kies de juiste herstelactie voor Regel 3:</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <button type="button" id="ex5-order-choice-3a" data-order-fix-choice="3" data-choice-key="wrong-coat" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Behoud S235JR en laat het Ø20 h6 pasvlak poedercoaten
+                </button>
+                <button type="button" id="ex5-order-choice-3b" data-order-fix-choice="3" data-choice-key="correct" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Wijzig naar RVS 304 / 1.4301 (EN 10088), L<sub>bruto</sub> = 290 mm
+                </button>
+                <button type="button" id="ex5-order-choice-3c" data-order-fix-choice="3" data-choice-key="wrong-len" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Verkort de staf naar L<sub>bruto</sub> = 250 mm
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 4: CORRECT -->
+          <div id="ex5-order-row-4" data-order-row="4" data-order-faulty="false" data-order-resolved="false" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#1B1918] text-white text-xs font-bold">Regel 4 · Pos. 4</span>
+                  <span id="ex5-order-status-4" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold">Te controleren</span>
+                </div>
+                <p id="ex5-order-draft-4" class="text-sm font-semibold text-[#1B1918]">1× gelagerde looprol Ø100×160 met kogellager 6204-2RS</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="ex5-order-ok-4" data-order-action="ok" data-order-id="4" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-white hover:border-emerald-600 text-sm font-semibold text-[#1B1918] transition">
+                  ✓ Akkoord
+                </button>
+                <button type="button" id="ex5-order-fix-4" data-order-action="fix" data-order-id="4" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-[#ED1A3B] bg-white hover:bg-rose-50 text-sm font-semibold text-[#C81431] transition">
+                  ⚠ Fout — Corrigeren
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 5: FAULTY (2x instead of 4x + class 4.6 instead of 8.8) -->
+          <div id="ex5-order-row-5" data-order-row="5" data-order-faulty="true" data-order-resolved="false" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#1B1918] text-white text-xs font-bold">Regel 5 · Pos. 5</span>
+                  <span id="ex5-order-status-5" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold">Te controleren</span>
+                </div>
+                <p id="ex5-order-draft-5" class="text-sm font-semibold text-[#1B1918]">2× zeskantbout M10×35 ISO 4017 - 4.6</p>
+                <p id="ex5-order-fixed-5" hidden class="text-sm font-bold text-emerald-800">→ 4× zeskantbout M10×35 ISO 4017 - 8.8 (voldraad, s = 16 mm)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="ex5-order-ok-5" data-order-action="ok" data-order-id="5" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-white hover:border-emerald-600 text-sm font-semibold text-[#1B1918] transition">
+                  ✓ Akkoord
+                </button>
+                <button type="button" id="ex5-order-fix-5" data-order-action="fix" data-order-id="5" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-[#ED1A3B] bg-white hover:bg-rose-50 text-sm font-semibold text-[#C81431] transition">
+                  ⚠ Fout — Corrigeren
+                </button>
+              </div>
+            </div>
+            <div id="ex5-order-panel-5" data-order-fix-panel="5" hidden class="pt-2.5 border-t border-slate-200 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wide text-[#C81431]">Kies de juiste herstelactie voor Regel 5:</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <button type="button" id="ex5-order-choice-5a" data-order-fix-choice="5" data-choice-key="wrong-class" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Wijzig alleen het aantal naar 4× met sterkteklasse 4.6
+                </button>
+                <button type="button" id="ex5-order-choice-5b" data-order-fix-choice="5" data-choice-key="wrong-norm" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Wijzig naar 4× M10×35 ISO 4014 - 8.8 (deeldraad)
+                </button>
+                <button type="button" id="ex5-order-choice-5c" data-order-fix-choice="5" data-choice-key="correct" class="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#ED1A3B] text-left text-xs sm:text-sm font-medium transition">
+                  Corrigeer naar 4× M10×35 ISO 4017 - 8.8 (juist aantal &amp; sterkteklasse)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 6: CORRECT -->
+          <div id="ex5-order-row-6" data-order-row="6" data-order-faulty="false" data-order-resolved="false" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#1B1918] text-white text-xs font-bold">Regel 6 · Pos. 6</span>
+                  <span id="ex5-order-status-6" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold">Te controleren</span>
+                </div>
+                <p id="ex5-order-draft-6" class="text-sm font-semibold text-[#1B1918]">4× vlakke sluitring ISO 7089 - 10 (10,5×20×2,0 mm)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="ex5-order-ok-6" data-order-action="ok" data-order-id="6" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-white hover:border-emerald-600 text-sm font-semibold text-[#1B1918] transition">
+                  ✓ Akkoord
+                </button>
+                <button type="button" id="ex5-order-fix-6" data-order-action="fix" data-order-id="6" class="min-h-[44px] px-3.5 py-2 rounded-lg border-2 border-[#ED1A3B] bg-white hover:bg-rose-50 text-sm font-semibold text-[#C81431] transition">
+                  ⚠ Fout — Corrigeren
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer (Hidden automatically in Canvas ?embed=true or iframe) -->
+    <footer data-embed-hide="true" class="bg-[#1B1918] text-slate-300 text-xs py-3 px-4 mt-6">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span>MBO College Westpoort (ROC van Amsterdam) · Kwalificatiedossier Technisch tekenen (Crebonr. 23123)</span>
+        <span>Oefening 5 (Gevorderd+) · NEN-EN-ISO 6433 · ISO 128-22 · NEN-EN-ISO 7573 · Machinerichtlijn 2006/42/EG</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function (root) {
+      if (!root) return;
+
+      const INITIAL_FEEDBACK =
+        'Start met Stap 1: tik een positienummer (1 t/m 6) aan in het ballonnenpalet en tik daarna op de bijbehorende lege ballon op de samenstellingstekening. Let op stip (●) in vlak vs. pijl (→) op rand.';
+
+      const BALLOON_SUCCESS = {
+        1: 'Goed! Pos. 1 (gelast transportframe) heeft volgens ISO 128-22 een gevulde stip (●) binnen het massieve kokerprofiel.',
+        2: 'Goed! Pos. 2 (montagebeugel): volgens NEN-EN-ISO 6433 delen 2 identieke onderdelen één gezamenlijk positienummer.',
+        3: 'Goed! Pos. 3 (looprol-as met spatschermkraag) krijgt een stip (●) binnen het ongearceerde asvlak.',
+        4: 'Goed! Pos. 4 (gelagerde looprol met 6204-2RS kogellager) krijgt een stip (●) in de looprolsectie.',
+        5: 'Goed! Pos. 5 (zeskantbout M10×35) krijgt een gesloten pijl (→) op de omtrek van de boutkop (ISO 128-22).',
+        6: 'Goed! Pos. 6 (vlakke sluitring, 2 mm dik) is te dun voor een stip in het vlak en krijgt daarom een pijl (→) op de rand (ISO 128-22).'
+      };
+
+      const BOM_SPECS = [
+        { id: 'ex5-qty-1', key: 'qty-1', label: 'Aantal Pos. 1 (framekokers)', expected: 4, unit: 'st' },
+        { id: 'ex5-bruto-1', key: 'bruto-1', label: 'Bruto zaaglengte Pos. 1', expected: 430, unit: 'mm' },
+        { id: 'ex5-qty-2', key: 'qty-2', label: 'Aantal Pos. 2 (montagebeugels)', expected: 2, unit: 'st' },
+        { id: 'ex5-bruto-2', key: 'bruto-2', label: 'Bruto zaaglengte Pos. 2', expected: 145, unit: 'mm' },
+        { id: 'ex5-bruto-3', key: 'bruto-3', label: 'Bruto zaaglengte Pos. 3', expected: 290, unit: 'mm' },
+        { id: 'ex5-qty-5', key: 'qty-5', label: 'Aantal Pos. 5 (zeskantbouten)', expected: 4, unit: 'st' },
+        { id: 'ex5-qty-6', key: 'qty-6', label: 'Aantal Pos. 6 (sluitringen)', expected: 4, unit: 'st' }
+      ];
+
+      const MAT_EXPECTED = {
+        frame: { id: 'ex5-mat-frame', value: 's235jr-gecoat' },
+        as: { id: 'ex5-mat-as', value: 'rvs304' },
+        bout: { id: 'ex5-norm-bout', value: 'iso4017-88' },
+        ring: { id: 'ex5-norm-ring', value: 'iso7089-10' }
+      };
+
+      const MAT_ERROR_FEEDBACK = {
+        frame: {
+          rvs316: 'Over-specificatie bij Pos. 1 & 2: RVS 316L / 1.4404 maakt het gehele draagframe 3 tot 4× te duur. Voor de gecoate draagconstructie is S235JR (EN 10025-2) norm- en kostenbewust (P3-K1-W2).',
+          's235jr-blank': 'Onbehandeld (blank) S235JR gaat roesten in de vochtige omgeving. Het gelaste frame en de beugels vereisen S235JR (EN 10025-2) met beschermende poedercoating.',
+          alu6060: 'EN-AW 6060 aluminium komt niet overeen met het gelaste stalen transportframe en de aangelaste M10-staaldraadplaten op tekening.'
+        },
+        as: {
+          's235jr-blank': 'Fout bij Pos. 3: onbehandeld S235JR corrodeert direct in de vochtige afspuitzone waardoor het kogellager vastloopt. Kies RVS 304 / 1.4301 (EN 10088).',
+          's235jr-gecoat': 'Fout bij Pos. 3: een blank gedraaid precisie-lagerpasvlak (Ø20 h6) mag niet worden gepoedercoat; kies RVS 304 / 1.4301 (EN 10088).',
+          c45: 'Fout bij Pos. 3: ongelegeerd machinestaal C45 is niet roestvast en corrodeert in de vochtige afspuitzone. Kies RVS 304 / 1.4301 (EN 10088).'
+        },
+        bout: {
+          'iso4014-88': 'Fout bij Pos. 5: ISO 4014 is een deeldraadbout met onbedrade schacht en loopt vast bij 12 mm klemhoogte. Gebruik voldraad M10×35 ISO 4017 - 8.8 (sleutelwijdte s = 16 mm).',
+          'iso4017-46': 'Onveilige keuze bij Pos. 5: sterkteklasse 4.6 (Re = 240 MPa) is te zwak voor de framebevestiging conform Machinerichtlijn 2006/42/EG. Kies M10×35 ISO 4017 - 8.8 (Rm = 800 MPa, Re = 640 MPa).',
+          'iso4017-20': 'Fout bij Pos. 5: een M10×20 bout is te kort! Na 12 mm klemhoogte (ring + beugel) blijft slechts 8 mm draad over (< 1,25×d = 12,5 mm minimum in S235JR). Kies M10×35 ISO 4017 - 8.8.'
+        },
+        ring: {
+          'iso7089-12': 'Fout bij Pos. 6: ISO 7089 - 12 (Ø13 mm gat) is voor M12-bouten en geeft onvoldoende draagvlak onder een M10-boutkop (s = 16 mm). Kies ISO 7089 - 10.',
+          'iso7093-10': 'Fout bij Pos. 6: carrosseriering ISO 7093 - 10 (Ø30 mm buiten) is onnodig groot voor de 60×10 beugelflens. Kies vlakke sluitring ISO 7089 - 10 (10,5×20×2,0 mm).',
+          'geen-ring': 'Fout bij Pos. 6: zonder vlakke sluitring ISO 7089 - 10 beschadigt de M10-boutkop bij het aandraaien de poedercoating op de montagebeugel, wat onderroest veroorzaakt.'
+        }
+      };
+
+      const ORDER_FEEDBACK = {
+        1: {
+          wrongOk: 'Fout! Regel 1 vermeldt de NETTO lengte (420 mm) in plaats van L_bruto = 430 mm (420 + 10 mm zaagtoeslag voor 45°-verstek). Zagen op 420 mm leidt tot 4 te korte kokers, afkeur en onverhaalbare meerkosten (NEN-EN-ISO 7573 / P1-K1-W2).',
+          wrongFixChoices: {
+            'wrong-qty': 'Fout: het vierkante frame 420×420 bestaat uit 4 kokers (niet 2) én iedere koker moet bruto 430 mm zijn.',
+            'wrong-profile': 'Fout: het profiel op tekening is koker 40×40×3; lichter profiel wijkt af van de constructieve berekening. Corrigeer de zaaglengte naar L_bruto = 430 mm.'
+          },
+          fixed: 'Goed gecorrigeerd! Regel 1 staat nu op 4× koker 40×40×3 S235JR (gecoat), L_bruto = 430 mm (1720 mm totaal) — afkeur door te kort zagen voorkomen (P1-K1-W2).'
+        },
+        2: {
+          ok: 'Goed! Regel 2 klopt volledig: 2 identieke montagebeugels uit strip 60×10 S235JR (gecoat) met L_bruto = 140 + 5 = 145 mm.',
+          wrongFix: 'Let op: Regel 2 bevat geen fout! 2× strip 60×10 S235JR (gecoat) met L_bruto = 145 mm komt exact overeen met tekening en werkorder.'
+        },
+        3: {
+          wrongOk: 'Fout! Onbehandeld S235JR voor de looprol-as (Pos. 3) gaat direct roesten in de vochtige afspuitzone waardoor het kogellager vastloopt (B1-K1-W3 / P3-K1-W2). Klik op "Fout — Corrigeren".',
+          wrongFixChoices: {
+            'wrong-coat': 'Fout: een blank gedraaid lagerpasvlak (Ø20 h6) mag niet worden gepoedercoat. Kies RVS 304 / 1.4301 (EN 10088).',
+            'wrong-len': 'Fout: de nettolengte van de as is al 280 mm; 250 mm is veel te kort en lost het corrosieprobleem niet op!'
+          },
+          fixed: 'Goed gecorrigeerd! Regel 3 staat nu op 1× rondstaf Ø25 RVS 304 / 1.4301 (EN 10088), L_bruto = 290 mm — corrosievrij in de vochtige afspuitzone.'
+        },
+        4: {
+          ok: 'Goed! Regel 4 klopt: 1× gelagerde looprol Ø100×160 met dubbelzijdig afgedicht kogellager 6204-2RS is het juiste koopdeel voor de vochtige zone.',
+          wrongFix: 'Let op: Regel 4 is correct! De gelagerde looprol Ø100×160 met 6204-2RS afgedichte lagers komt exact overeen met de stuklijst.'
+        },
+        5: {
+          wrongOk: 'Fout! Regel 5 bevat twee ernstige fouten: 2× bouten is te weinig (er zijn 4 bouten nodig → montagestilstand) én sterkteklasse 4.6 is onveilig volgens Machinerichtlijn 2006/42/EG. Klik op "Fout — Corrigeren".',
+          wrongFixChoices: {
+            'wrong-class': 'Fout: alleen het aantal aanpassen is onvoldoende — sterkteklasse 4.6 blijft onveilig volgens Machinerichtlijn 2006/42/EG! Kies sterkteklasse 8.8.',
+            'wrong-norm': 'Fout: ISO 4014 (deeldraad) klemt niet bij 12 mm klemhoogte omdat de onbedrade schacht vastloopt. Kies voldraad ISO 4017 - 8.8.'
+          },
+          fixed: 'Goed gecorrigeerd! 4× M10×35 ISO 4017 - 8.8 voldoet aan aantal, voldraadklemming (s = 16 mm), galvanische veiligheid op gecoat S235JR én Machinerichtlijn 2006/42/EG (opgevolgd door Machineverordening (EU) 2023/1230 per 20 jan. 2027).'
+        },
+        6: {
+          ok: 'Goed! Regel 6 klopt: 4× vlakke sluitring ISO 7089 - 10 (10,5×20×2,0 mm) onder de 4 M10-boutkoppen beschermt de poedercoating op de montagebeugels.',
+          wrongFix: 'Let op: Regel 6 is correct! 4× vlakke sluitring ISO 7089 - 10 (10,5×20×2,0 mm) klopt volledig met tekening en norm.'
+        }
+      };
+
+      const BADGE_OPEN_CLS = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 whitespace-nowrap shrink-0';
+      const BADGE_DONE_CLS = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap shrink-0';
+
+      const state = {
+        errorCount: 0,
+        selectedPos: null,
+        placed: {},
+        placedAt: {},
+        placedCount: 0,
+        zaaglengtesDone: false,
+        materialenDone: false,
+        orderResolved: {},
+        bestelbonDone: false,
+        timers: new Set(),
+        lastSlotWrong: { key: null, at: 0 },
+        lastZaagFailedSig: null,
+        lastZaagFailedAt: 0,
+        lastMatFailedSig: null,
+        lastMatFailedAt: 0,
+        orderRowLastWrong: {}
+      };
+
+      // DOM helpers strictly scoped to root
+      const q = (sel) => root.querySelector(sel);
+      const qa = (sel) => Array.from(root.querySelectorAll(sel));
+
+      const errorCountEl = q('[data-role="error-count"]');
+      const feedbackEl = q('[data-role="feedback"]');
+      const feedbackBadgeEl = q('#ex5-feedback-badge');
+      const feedbackTextEl = q('#ex5-feedback-text');
+      const muteBtn = q('[data-role="mute-btn"]');
+      const muteIconEl = q('#ex5-mute-icon');
+      const resetBtn = q('[data-role="reset-btn"]');
+      const completeResetBtn = q('#ex5-complete-reset-btn');
+      const completionPanel = q('[data-role="completion-panel"]');
+      const completionSummaryEl = q('#ex5-completion-summary');
+
+      const chkBallonnen = q('[data-checklist-item="ballonnen"]');
+      const chkZaag = q('[data-checklist-item="zaaglengtes"]');
+      const chkMat = q('[data-checklist-item="materialen"]');
+      const chkBestelbon = q('[data-checklist-item="bestelbon"]');
+      const chkBallonnenMeta = q('#ex5-chk-ballonnen-meta');
+      const chkBestelbonMeta = q('#ex5-chk-bestelbon-meta');
+
+      const step1Badge = q('#ex5-step1-badge');
+      const step2aBadge = q('#ex5-step2a-badge');
+      const step2bBadge = q('#ex5-step2b-badge');
+      const step2cBadge = q('#ex5-step2c-badge');
+      const totalStockEl = q('#ex5-total-stock');
+      const checkZaagBtn = q('#ex5-check-zaag');
+      const checkMatBtn = q('#ex5-check-materials');
+
+      // Lazy, autoplay-safe Web Audio feedback engine
+      function createSoundEngine(btn) {
+        let ctx = null;
+        let muted = false;
+
+        function ensureContext() {
+          if (muted) return null;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            if (!ctx) ctx = new AC();
+            if (ctx.state === 'suspended') {
+              const p = ctx.resume();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+            return ctx;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function playTone(freq, startOffset, duration, type, peakGain) {
+          const ac = ensureContext();
+          if (!ac) return;
+          try {
+            const now = ac.currentTime + startOffset;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (_) {
+            // Safe no-op in headless/restricted environments
+          }
+        }
+
+        function syncMuteUI() {
+          if (!btn) return;
+          btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+          const lbl = btn.querySelector('[data-role="mute-label"]') || btn;
+          lbl.textContent = muted ? 'Geluid uit' : 'Geluid aan';
+          if (muteIconEl) muteIconEl.textContent = muted ? '🔇' : '🔊';
+        }
+
+        if (btn) {
+          btn.addEventListener('click', () => {
+            muted = !muted;
+            syncMuteUI();
+            if (!muted) playTone(523.25, 0, 0.09, 'sine', 0.05);
+          });
+          syncMuteUI();
+        }
+
+        return {
+          isMuted: () => muted,
+          playSuccess: () => {
+            playTone(523.25, 0.0, 0.12, 'sine', 0.07);
+            playTone(659.25, 0.09, 0.14, 'sine', 0.07);
+          },
+          playError: () => {
+            playTone(210.0, 0.0, 0.11, 'triangle', 0.07);
+            playTone(170.0, 0.10, 0.14, 'triangle', 0.07);
+          },
+          playComplete: () => {
+            playTone(523.25, 0.00, 0.13, 'sine', 0.08);
+            playTone(659.25, 0.09, 0.13, 'sine', 0.08);
+            playTone(783.99, 0.18, 0.15, 'sine', 0.08);
+            playTone(1046.5, 0.29, 0.25, 'sine', 0.08);
+          }
+        };
+      }
+
+      const sound = createSoundEngine(muteBtn);
+
+      function scheduleTimer(fn, delay) {
+        const id = window.setTimeout(() => {
+          state.timers.delete(id);
+          fn();
+        }, delay);
+        state.timers.add(id);
+        return id;
+      }
+
+      function clearAllTimers() {
+        state.timers.forEach((id) => window.clearTimeout(id));
+        state.timers.clear();
+      }
+
+      // Dutch comma-tolerant decimal parser with strict expected-unit enforcement
+      function parseDutchNumber(raw, expectedUnit) {
+        if (raw === null || raw === undefined) return null;
+        let s = String(raw).trim();
+        if (!s) return null;
+
+        if (expectedUnit === 'mm') {
+          s = s.replace(/\s*mm$/i, '').trim();
+        } else if (expectedUnit === 'st') {
+          s = s.replace(/\s*(?:stuks|st\.?)$/i, '').trim();
+        }
+        if (!s) return null;
+        if (!/^[+-]?[\d.,]+$/.test(s)) return null;
+
+        let normalized;
+        if (s.includes('.') && s.includes(',')) {
+          if (!/^[+-]?\d{1,3}(\.\d{3})+,\d+$/.test(s)) return null;
+          normalized = s.replace(/\./g, '').replace(',', '.');
+        } else if (s.includes(',')) {
+          if (!/^[+-]?(?:\d+,\d*|\d*,\d+)$/.test(s)) return null;
+          normalized = s.replace(',', '.');
+        } else {
+          if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return null;
+          normalized = s;
+        }
+
+        const val = Number(normalized);
+        return Number.isFinite(val) ? val : null;
+      }
+
+      function hasWrongUnit(raw, expectedUnit) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return false;
+        const m = trimmed.match(/^[+-]?[\d.,]+\s*(mm|cm|dm|m|km|stuks|st\.?|μm|µm|um|%|kg|g)$/i);
+        if (!m) return false;
+        const unitToken = m[1].toLowerCase();
+        if (expectedUnit === 'mm') return unitToken !== 'mm';
+        if (expectedUnit === 'st') return unitToken !== 'st' && unitToken !== 'st.' && unitToken !== 'stuks';
+        return false;
+      }
+
+      function approxEqual(a, b, tolerance = 1e-6) {
+        return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= tolerance;
+      }
+
+      function setFeedback(tone, text) {
+        feedbackEl.setAttribute('data-tone', tone);
+        feedbackTextEl.textContent = text;
+        const badgeStyles = {
+          neutral: ['Info', 'bg-slate-200 text-slate-800'],
+          info: ['Tip', 'bg-blue-600 text-white'],
+          success: ['Goed', 'bg-emerald-600 text-white'],
+          error: ['Fout', 'bg-red-600 text-white']
+        };
+        const [label, cls] = badgeStyles[tone] || badgeStyles.neutral;
+        feedbackBadgeEl.textContent = label;
+        feedbackBadgeEl.className = 'inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide shrink-0 mt-0.5 ' + cls;
+      }
+
+      function incrementError() {
+        state.errorCount += 1;
+        errorCountEl.textContent = String(state.errorCount);
+        emitProgress();
+      }
+
+      function getProgress() {
+        const steps = {
+          ballonnen: state.placedCount === 6,
+          zaaglengtes: state.zaaglengtesDone,
+          materialen: state.materialenDone,
+          bestelbon: state.bestelbonDone
+        };
+        const completedSteps = Object.values(steps).filter(Boolean).length;
+        return {
+          exerciseId: 'oefening-5',
+          completed: completedSteps === 4,
+          done: completedSteps === 4,
+          doneCount: completedSteps,
+          totalCount: 4,
+          completedSteps,
+          totalSteps: 4,
+          percent: Math.round((completedSteps / 4) * 100),
+          errors: state.errorCount,
+          steps
+        };
+      }
+
+      function emitProgress() {
+        const detail = getProgress();
+        root.dispatchEvent(new CustomEvent('exercise:progress', { bubbles: true, detail }));
+        root.dispatchEvent(new CustomEvent('exercise-progress', { bubbles: true, detail }));
+      }
+
+      function setChecklistDone(el, isDone, numLabel) {
+        el.setAttribute('data-done', isDone ? 'true' : 'false');
+        const icon = el.querySelector('.ex5-check-icon');
+        if (icon) icon.textContent = isDone ? '✓' : String(numLabel);
+      }
+
+      function checkOverallCompletion() {
+        const progress = getProgress();
+        emitProgress();
+        if (progress.completed) {
+          completionPanel.hidden = false;
+          completionSummaryEl.textContent =
+            'Uitstekend gewerkt! Je hebt alle 4 onderdelen van werkorder #WO-2026-408 afgerond met ' +
+            state.errorCount +
+            ' fout' +
+            (state.errorCount === 1 ? '' : 'en') +
+            '. Alle 6 positienummers (NEN-EN-ISO 6433 / ISO 128-22), bruto zaaglengtes (totaal 1720 mm kokerprofiel Pos. 1), galvanisch veilige materiaalkeuzes (S235JR gecoat + RVS 304 / 1.4301 in de natte zone + M10×35 ISO 4017 - 8.8 en ISO 7089 - 10 uitsluitend op gecoat staal) en de bestelboncontrole conform Machinerichtlijn 2006/42/EG (opvolger (EU) 2023/1230 per 20 jan. 2027) zijn goedgekeurd.';
+          sound.playComplete();
+        }
+      }
+
+      // ==================== STEP 1: BALLOON PLACEMENT ====================
+      function updateBalloonReadyState() {
+        const hasSelection = state.selectedPos !== null;
+        qa('.ex5-balloon-slot').forEach((slot) => {
+          const isPlaced = slot.getAttribute('data-placed') === 'true';
+          slot.classList.toggle('ex5-slot-ready', hasSelection && !isPlaced);
+        });
+      }
+
+      function selectToken(pos) {
+        if (state.placed[pos]) return;
+        state.selectedPos = state.selectedPos === pos ? null : pos;
+        state.lastSlotWrong = { key: null, at: 0 };
+        qa('[data-role="balloon-token"]').forEach((btn) => {
+          const bPos = Number(btn.getAttribute('data-pos'));
+          btn.setAttribute('aria-pressed', state.selectedPos === bPos ? 'true' : 'false');
+        });
+        updateBalloonReadyState();
+        if (state.selectedPos !== null) {
+          setFeedback('info', 'Pos. ' + pos + ' geselecteerd — tik nu op de bijbehorende lege ballon op de samenstellingstekening.');
+        } else {
+          setFeedback('neutral', 'Selectie opgeheven. Kies een positienummer (1 t/m 6) in het ballonnenpalet.');
+        }
+      }
+
+      qa('[data-role="balloon-token"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pos = Number(btn.getAttribute('data-pos'));
+          selectToken(pos);
+        });
+      });
+
+      function handleSlotActivate(slot) {
+        const slotPos = Number(slot.getAttribute('data-slot-pos'));
+        const terminator = slot.getAttribute('data-terminator');
+        if (slot.getAttribute('data-placed') === 'true') {
+          const placedTime = state.placedAt[slotPos] || 0;
+          if (Date.now() - placedTime < 450) {
+            return;
+          }
+          setFeedback('info', 'Pos. ' + slotPos + ' staat al op de juiste plek op de tekening.');
+          return;
+        }
+        if (state.selectedPos === null) {
+          setFeedback('info', 'Kies eerst een positienummer (1 t/m 6) in het ballonnenpalet en tik daarna op de bijbehorende lege ballon.');
+          return;
+        }
+
+        const chosen = state.selectedPos;
+        if (chosen === slotPos) {
+          state.placed[chosen] = true;
+          state.placedAt[chosen] = Date.now();
+          state.placedCount += 1;
+          state.selectedPos = null;
+          state.lastSlotWrong = { key: null, at: 0 };
+
+          slot.setAttribute('data-placed', 'true');
+          slot.classList.remove('ex5-slot-ready', 'ex5-slot-error');
+          slot.classList.add('ex5-slot-placed');
+          const txt = slot.querySelector('.ex5-balloon-text');
+          if (txt) txt.textContent = String(chosen);
+          const leaderGrp = q('#ex5-leader-pos' + chosen);
+          if (leaderGrp) {
+            leaderGrp.classList.add('ex5-leader-placed');
+            if (terminator === 'arrow') {
+              const line = leaderGrp.querySelector('.ex5-leader-line');
+              if (line) line.setAttribute('marker-end', 'url(#ex5-arrow-ok)');
+            }
+          }
+
+          const tokenBtn = q('#ex5-token-' + chosen);
+          if (tokenBtn) {
+            tokenBtn.setAttribute('aria-pressed', 'false');
+            tokenBtn.setAttribute('data-placed', 'true');
+            tokenBtn.disabled = true;
+            const numSpan = tokenBtn.querySelector('.ex5-token-num');
+            if (numSpan) numSpan.textContent = '✓';
+          }
+
+          const partGroup = q('#ex5-part-pos' + chosen);
+          if (partGroup) {
+            partGroup.classList.add('ex5-part-active');
+            scheduleTimer(() => partGroup.classList.remove('ex5-part-active'), 700);
+          }
+
+          step1Badge.textContent = state.placedCount + ' / 6 geplaatst';
+          chkBallonnenMeta.textContent = state.placedCount + '/6 geplaatst';
+          updateBalloonReadyState();
+
+          if (state.placedCount === 6) {
+            setChecklistDone(chkBallonnen, true, 1);
+            step1Badge.className = BADGE_DONE_CLS;
+            setFeedback('success', BALLOON_SUCCESS[chosen] + ' Alle 6 positienummers staan normconform! Ga door naar Stap 2A (stuklijst & bruto zaaglengtes).');
+          } else {
+            setFeedback('success', BALLOON_SUCCESS[chosen]);
+          }
+          sound.playSuccess();
+          state.placedAt[chosen] = Date.now();
+          checkOverallCompletion();
+        } else {
+          const now = Date.now();
+          const wrongKey = chosen + '->' + slotPos;
+          const isDuplicateRapidWrong =
+            state.lastSlotWrong.key === wrongKey && (now - state.lastSlotWrong.at) < 450;
+
+          if (!isDuplicateRapidWrong) {
+            incrementError();
+            sound.playError();
+            slot.classList.remove('ex5-slot-error');
+            void slot.getBoundingClientRect();
+            slot.classList.add('ex5-slot-error');
+            scheduleTimer(() => slot.classList.remove('ex5-slot-error'), 420);
+          }
+          state.lastSlotWrong = { key: wrongKey, at: Date.now() };
+
+          const chosenIsEdge = chosen === 5 || chosen === 6;
+          if (!chosenIsEdge && terminator === 'arrow') {
+            setFeedback(
+              'error',
+              'Fout — let op het verwijzingslijneinde (ISO 128-22)! Deze lijn eindigt met een pijl (→) op een dunne rand of omtrek (boutkop of 2 mm sluitring), niet met een stip (●) in het vlak van een massief onderdeel.'
+            );
+          } else if (chosenIsEdge && terminator === 'dot') {
+            setFeedback(
+              'error',
+              'Fout — deze verwijzingslijn eindigt met een gevulde stip (●) binnen het vlak (ISO 128-22), bedoeld voor een massief onderdeel (frame, beugel, as of looprol), niet voor een bout of dunne 2 mm sluitring.'
+            );
+          } else {
+            setFeedback(
+              'error',
+              'Fout — volg de verwijzingslijn nauwkeurig naar het onderdeel waarop de stip of pijl uitkomt (NEN-EN-ISO 6433). Probeer opnieuw.'
+            );
+          }
+        }
+      }
+
+      qa('.ex5-balloon-slot').forEach((slot) => {
+        slot.addEventListener('click', () => handleSlotActivate(slot));
+        slot.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleSlotActivate(slot);
+          }
+        });
+      });
+
+      // ==================== STEP 2A: BOM QUANTITIES & BRUTO LENGTHS ====================
+      BOM_SPECS.forEach((spec) => {
+        const inp = q('#' + spec.id);
+        if (!inp) return;
+        const clearZaagFailGuard = () => {
+          state.lastZaagFailedSig = null;
+          state.lastZaagFailedAt = 0;
+        };
+        inp.addEventListener('input', clearZaagFailGuard);
+        inp.addEventListener('change', clearZaagFailGuard);
+      });
+
+      checkZaagBtn.addEventListener('click', () => {
+        if (state.zaaglengtesDone) return;
+
+        const currentSig = BOM_SPECS.map((spec) => q('#' + spec.id).value.trim()).join('|');
+        let emptyCount = 0;
+        let firstInvalid = null;
+        const parsedMap = {};
+
+        for (const spec of BOM_SPECS) {
+          const inp = q('#' + spec.id);
+          const raw = inp.value.trim();
+          inp.classList.remove('ex5-input-ok', 'ex5-input-err');
+          if (!raw) {
+            emptyCount += 1;
+            continue;
+          }
+          const num = parseDutchNumber(raw, spec.unit);
+          if (num === null) {
+            inp.classList.add('ex5-input-err');
+            if (!firstInvalid) {
+              firstInvalid = { spec, wrongUnit: hasWrongUnit(raw, spec.unit) };
+            }
+          } else {
+            parsedMap[spec.key] = num;
+          }
+        }
+
+        if (emptyCount > 0 && !firstInvalid) {
+          setFeedback('info', 'Vul eerst alle 7 open velden (aantallen en bruto zaaglengtes) in voordat je controleert.');
+          return;
+        }
+
+        if (firstInvalid) {
+          const now = Date.now();
+          const isDuplicateFail =
+            state.lastZaagFailedSig === currentSig || (now - state.lastZaagFailedAt) < 450;
+          if (!isDuplicateFail) {
+            incrementError();
+            sound.playError();
+          }
+          state.lastZaagFailedSig = currentSig;
+          state.lastZaagFailedAt = Date.now();
+          const spec = firstInvalid.spec;
+          if (firstInvalid.wrongUnit) {
+            if (spec.unit === 'mm') {
+              setFeedback(
+                'error',
+                'Onjuiste eenheid bij ' + spec.label + ' — vul de bruto zaaglengte in millimeters (mm) in, bijvoorbeeld 430 of 430 mm (niet in m, cm, % of stuks).'
+              );
+            } else {
+              setFeedback(
+                'error',
+                'Onjuiste eenheid bij ' + spec.label + ' — vul het aantal in stuks (st / stuks) in, bijvoorbeeld 4 of 4 st (geen lengte-eenheid zoals mm, cm of %).'
+              );
+            }
+          } else {
+            setFeedback(
+              'error',
+              'Ongeldige invoer bij ' + spec.label + ' — vul een geldig getal in' + (spec.unit === 'mm' ? ' in mm, bijvoorbeeld 430 of 430,0.' : ' in stuks, bijvoorbeeld 4.')
+            );
+          }
+          return;
+        }
+
+        let allCorrect = true;
+        let specificMsg = null;
+
+        for (const spec of BOM_SPECS) {
+          const inp = q('#' + spec.id);
+          const val = parsedMap[spec.key];
+          if (approxEqual(val, spec.expected)) {
+            inp.classList.add('ex5-input-ok');
+          } else {
+            allCorrect = false;
+            inp.classList.add('ex5-input-err');
+            if (!specificMsg) {
+              if (spec.key === 'qty-1' && approxEqual(val, 1)) {
+                specificMsg = 'Het gelaste frame is 1 samenstelling, maar voor de zaag- en stuklijst trekken we de losse kokers uit: het vierkante frame 420×420 bestaat uit 4 gelijke kokers (P1-K1-W2).';
+              } else if ((spec.key === 'qty-5' || spec.key === 'qty-6') && approxEqual(val, 2)) {
+                specificMsg = 'Kijk naar het bovenaanzicht: elke montagebeugel zit met 2 bouten en 2 sluitringen vast (2 beugels × 2 = 4 stuks).';
+              } else if (
+                (spec.key === 'bruto-1' && approxEqual(val, 420)) ||
+                (spec.key === 'bruto-2' && approxEqual(val, 140)) ||
+                (spec.key === 'bruto-3' && approxEqual(val, 280))
+              ) {
+                specificMsg = 'Je hebt bij ' + spec.label + ' de NETTO maat ingevuld! Zonder de zaagtoeslag uit werkorder #WO-2026-408 wordt het materiaal te kort gezaagd — dat leidt tot afkeur en onverhaalbare meerkosten (NEN-EN-ISO 7573 / P1-K1-W2). Bereken L_bruto = L_netto + zaagtoeslag.';
+              } else {
+                specificMsg = 'Controleer ' + spec.label + ' nog eens aan de hand van het bovenaanzicht en werkorder #WO-2026-408 (L_bruto = L_netto + zaagtoeslag).';
+              }
+            }
+          }
+        }
+
+        if (allCorrect) {
+          state.zaaglengtesDone = true;
+          state.lastZaagFailedSig = null;
+          state.lastZaagFailedAt = 0;
+          BOM_SPECS.forEach((spec) => {
+            const inp = q('#' + spec.id);
+            inp.disabled = true;
+            inp.classList.remove('ex5-input-err');
+            inp.classList.add('ex5-input-ok');
+          });
+          checkZaagBtn.disabled = true;
+          checkZaagBtn.classList.add('opacity-60', 'cursor-not-allowed');
+          totalStockEl.textContent = '1720 mm (4 × 430 mm)';
+          step2aBadge.textContent = 'Gecontroleerd ✓';
+          step2aBadge.className = BADGE_DONE_CLS;
+          setChecklistDone(chkZaag, true, 2);
+          setFeedback('success', 'Uitstekend! Alle aantallen en bruto zaaglengtes in de stuklijst (NEN-EN-ISO 7573) kloppen. Voor Pos. 1 is in totaal 1720 mm (4 × 430 mm) kokerprofiel nodig.');
+          sound.playSuccess();
+          checkOverallCompletion();
+        } else {
+          const now = Date.now();
+          const isDuplicateFail =
+            state.lastZaagFailedSig === currentSig || (now - state.lastZaagFailedAt) < 450;
+          if (!isDuplicateFail) {
+            incrementError();
+            sound.playError();
+          }
+          state.lastZaagFailedSig = currentSig;
+          state.lastZaagFailedAt = Date.now();
+          setFeedback('error', specificMsg);
+        }
+      });
+
+      // ==================== STEP 2B: MATERIALS & STANDARD PARTS ====================
+      Object.values(MAT_EXPECTED).forEach((cfg) => {
+        const sel = q('#' + cfg.id);
+        if (!sel) return;
+        const clearMatFailGuard = () => {
+          state.lastMatFailedSig = null;
+          state.lastMatFailedAt = 0;
+        };
+        sel.addEventListener('change', clearMatFailGuard);
+        sel.addEventListener('input', clearMatFailGuard);
+      });
+
+      checkMatBtn.addEventListener('click', () => {
+        if (state.materialenDone) return;
+
+        const entries = Object.entries(MAT_EXPECTED);
+        const hasEmpty = entries.some(([, cfg]) => !q('#' + cfg.id).value);
+        if (hasEmpty) {
+          setFeedback('info', 'Kies eerst bij alle 4 onderdelen een materiaal- of normdeelcodering voordat je controleert.');
+          return;
+        }
+
+        const currentMatSig = entries.map(([, cfg]) => q('#' + cfg.id).value).join('|');
+        let allCorrect = true;
+        let firstErrorMsg = null;
+
+        for (const [fieldKey, cfg] of entries) {
+          const sel = q('#' + cfg.id);
+          sel.classList.remove('ex5-input-ok', 'ex5-input-err');
+          if (sel.value === cfg.value) {
+            sel.classList.add('ex5-input-ok');
+          } else {
+            allCorrect = false;
+            sel.classList.add('ex5-input-err');
+            if (!firstErrorMsg) {
+              firstErrorMsg = (MAT_ERROR_FEEDBACK[fieldKey] && MAT_ERROR_FEEDBACK[fieldKey][sel.value]) ||
+                'Controleer je materiaal- of normdeelkeuze aan de hand van de werkorder en de geldende ISO/EN-normen.';
+            }
+          }
+        }
+
+        if (allCorrect) {
+          state.materialenDone = true;
+          state.lastMatFailedSig = null;
+          state.lastMatFailedAt = 0;
+          entries.forEach(([, cfg]) => {
+            const sel = q('#' + cfg.id);
+            sel.disabled = true;
+            sel.classList.remove('ex5-input-err');
+            sel.classList.add('ex5-input-ok');
+          });
+          checkMatBtn.disabled = true;
+          checkMatBtn.classList.add('opacity-60', 'cursor-not-allowed');
+          step2bBadge.textContent = 'Gecontroleerd ✓';
+          step2bBadge.className = BADGE_DONE_CLS;
+          setChecklistDone(chkMat, true, 3);
+          setFeedback(
+            'success',
+            'Uitstekend! S235JR (gecoat) voor frame & beugel, RVS 304 / 1.4301 voor de natte looprol-as, en M10×35 ISO 4017 - 8.8 + ISO 7089 - 10 uitsluitend op de gecoate S235JR-verbinding (galvanisch veilig — geen 8.8-staal in RVS!).'
+          );
+          sound.playSuccess();
+          checkOverallCompletion();
+        } else {
+          const now = Date.now();
+          const isDuplicateFail =
+            state.lastMatFailedSig === currentMatSig || (now - state.lastMatFailedAt) < 450;
+          if (!isDuplicateFail) {
+            incrementError();
+            sound.playError();
+          }
+          state.lastMatFailedSig = currentMatSig;
+          state.lastMatFailedAt = Date.now();
+          setFeedback('error', firstErrorMsg);
+        }
+      });
+
+      // ==================== STEP 2C: WERKPLAATS-BESTELBON CLEANUP ====================
+      function recordOrderWrong(rowId, wrongKey, feedbackMsg) {
+        const now = Date.now();
+        const prev = state.orderRowLastWrong[rowId];
+        const isDuplicateRapidWrong = prev && prev.key === wrongKey && (now - prev.at) < 450;
+        if (!isDuplicateRapidWrong) {
+          incrementError();
+          sound.playError();
+        }
+        state.orderRowLastWrong[rowId] = { key: wrongKey, at: Date.now() };
+        setFeedback('error', feedbackMsg);
+      }
+
+      function markOrderResolved(rowId, wasFaulty) {
+        state.orderResolved[rowId] = true;
+        delete state.orderRowLastWrong[rowId];
+        const rowEl = q('#ex5-order-row-' + rowId);
+        const statusEl = q('#ex5-order-status-' + rowId);
+        const okBtn = q('#ex5-order-ok-' + rowId);
+        const fixBtn = q('#ex5-order-fix-' + rowId);
+        const panel = q('#ex5-order-panel-' + rowId);
+        const draftEl = q('#ex5-order-draft-' + rowId);
+        const fixedEl = q('#ex5-order-fixed-' + rowId);
+
+        rowEl.setAttribute('data-order-resolved', 'true');
+        rowEl.classList.remove('border-slate-200', 'bg-slate-50/70');
+        rowEl.classList.add('border-emerald-300', 'bg-emerald-50/60');
+
+        statusEl.textContent = wasFaulty ? 'Gecorrigeerd ✓' : 'Akkoord ✓';
+        statusEl.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold';
+
+        if (okBtn) {
+          okBtn.disabled = true;
+          okBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        if (fixBtn) {
+          fixBtn.disabled = true;
+          fixBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        if (panel) {
+          panel.hidden = true;
+          qa('[data-order-fix-choice="' + rowId + '"]').forEach((b) => { b.disabled = true; });
+        }
+        if (wasFaulty && draftEl && fixedEl) {
+          draftEl.classList.add('line-through', 'text-red-700');
+          fixedEl.hidden = false;
+        }
+
+        const resolvedCount = Object.keys(state.orderResolved).length;
+        step2cBadge.textContent = resolvedCount + ' / 6 gecontroleerd';
+        chkBestelbonMeta.textContent = resolvedCount + '/6 gecontroleerd';
+
+        if (resolvedCount === 6) {
+          state.bestelbonDone = true;
+          step2cBadge.className = BADGE_DONE_CLS;
+          setChecklistDone(chkBestelbon, true, 4);
+        }
+        checkOverallCompletion();
+      }
+
+      qa('[data-order-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rowId = Number(btn.getAttribute('data-order-id'));
+          const action = btn.getAttribute('data-order-action');
+          if (state.orderResolved[rowId]) return;
+
+          const rowEl = q('#ex5-order-row-' + rowId);
+          const isFaulty = rowEl.getAttribute('data-order-faulty') === 'true';
+
+          if (action === 'ok') {
+            if (!isFaulty) {
+              setFeedback('success', ORDER_FEEDBACK[rowId].ok);
+              sound.playSuccess();
+              markOrderResolved(rowId, false);
+            } else {
+              recordOrderWrong(rowId, 'action:ok', ORDER_FEEDBACK[rowId].wrongOk);
+            }
+          } else if (action === 'fix') {
+            if (isFaulty) {
+              delete state.orderRowLastWrong[rowId];
+              const panel = q('#ex5-order-panel-' + rowId);
+              if (panel) panel.hidden = false;
+              setFeedback('info', 'Goed opgemerkt! Kies hieronder de normconforme correctie voor Regel ' + rowId + '.');
+            } else {
+              recordOrderWrong(rowId, 'action:fix', ORDER_FEEDBACK[rowId].wrongFix);
+            }
+          }
+        });
+      });
+
+      qa('[data-order-fix-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rowId = Number(btn.getAttribute('data-order-fix-choice'));
+          const key = btn.getAttribute('data-choice-key');
+          if (state.orderResolved[rowId]) return;
+
+          if (key === 'correct') {
+            setFeedback('success', ORDER_FEEDBACK[rowId].fixed);
+            sound.playSuccess();
+            markOrderResolved(rowId, true);
+          } else {
+            recordOrderWrong(rowId, 'choice:' + key, ORDER_FEEDBACK[rowId].wrongFixChoices[key]);
+          }
+        });
+      });
+
+      // ==================== COMPLETE RESET (Opnieuw) ====================
+      function resetExercise() {
+        clearAllTimers();
+        state.errorCount = 0;
+        state.selectedPos = null;
+        state.placed = {};
+        state.placedAt = {};
+        state.placedCount = 0;
+        state.zaaglengtesDone = false;
+        state.materialenDone = false;
+        state.orderResolved = {};
+        state.bestelbonDone = false;
+        state.lastSlotWrong = { key: null, at: 0 };
+        state.lastZaagFailedSig = null;
+        state.lastZaagFailedAt = 0;
+        state.lastMatFailedSig = null;
+        state.lastMatFailedAt = 0;
+        state.orderRowLastWrong = {};
+
+        errorCountEl.textContent = '0';
+
+        // Reset Step 1 slots, leaders, parts & palette
+        qa('.ex5-balloon-slot').forEach((slot) => {
+          slot.setAttribute('data-placed', 'false');
+          slot.classList.remove('ex5-slot-placed', 'ex5-slot-ready', 'ex5-slot-error', 'ex5-shake');
+          const txt = slot.querySelector('.ex5-balloon-text');
+          if (txt) txt.textContent = '?';
+        });
+        qa('[data-part-group]').forEach((grp) => {
+          grp.classList.remove('ex5-part-active', 'ex5-shake');
+        });
+        qa('.ex5-shake').forEach((el) => {
+          el.classList.remove('ex5-shake');
+        });
+        qa('.ex5-leader-group').forEach((leaderGrp) => {
+          leaderGrp.classList.remove('ex5-leader-placed');
+          const pos = Number(leaderGrp.getAttribute('data-leader-for'));
+          if (pos === 5 || pos === 6) {
+            const line = leaderGrp.querySelector('.ex5-leader-line');
+            if (line) line.setAttribute('marker-end', 'url(#ex5-arrow)');
+          }
+        });
+        qa('[data-role="balloon-token"]').forEach((btn) => {
+          const pos = btn.getAttribute('data-pos');
+          btn.disabled = false;
+          btn.setAttribute('aria-pressed', 'false');
+          btn.setAttribute('data-placed', 'false');
+          const numSpan = btn.querySelector('.ex5-token-num');
+          if (numSpan) numSpan.textContent = pos;
+        });
+        step1Badge.textContent = '0 / 6 geplaatst';
+        step1Badge.className = BADGE_OPEN_CLS;
+        chkBallonnenMeta.textContent = '0/6 geplaatst';
+
+        // Reset Step 2A BOM inputs
+        BOM_SPECS.forEach((spec) => {
+          const inp = q('#' + spec.id);
+          inp.value = '';
+          inp.disabled = false;
+          inp.classList.remove('ex5-input-ok', 'ex5-input-err');
+        });
+        checkZaagBtn.disabled = false;
+        checkZaagBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+        totalStockEl.textContent = '—';
+        step2aBadge.textContent = 'Open';
+        step2aBadge.className = BADGE_OPEN_CLS;
+
+        // Reset Step 2B material selects
+        Object.values(MAT_EXPECTED).forEach((cfg) => {
+          const sel = q('#' + cfg.id);
+          sel.value = '';
+          sel.disabled = false;
+          sel.classList.remove('ex5-input-ok', 'ex5-input-err');
+        });
+        checkMatBtn.disabled = false;
+        checkMatBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+        step2bBadge.textContent = 'Open';
+        step2bBadge.className = BADGE_OPEN_CLS;
+
+        // Reset Step 2C bestelbon rows
+        for (let id = 1; id <= 6; id += 1) {
+          const rowEl = q('#ex5-order-row-' + id);
+          const statusEl = q('#ex5-order-status-' + id);
+          const okBtn = q('#ex5-order-ok-' + id);
+          const fixBtn = q('#ex5-order-fix-' + id);
+          const panel = q('#ex5-order-panel-' + id);
+          const draftEl = q('#ex5-order-draft-' + id);
+          const fixedEl = q('#ex5-order-fixed-' + id);
+
+          rowEl.setAttribute('data-order-resolved', 'false');
+          rowEl.classList.remove('border-emerald-300', 'bg-emerald-50/60');
+          rowEl.classList.add('border-slate-200', 'bg-slate-50/70');
+
+          statusEl.textContent = 'Te controleren';
+          statusEl.className = 'px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold';
+
+          if (okBtn) {
+            okBtn.disabled = false;
+            okBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+          if (fixBtn) {
+            fixBtn.disabled = false;
+            fixBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+          if (panel) {
+            panel.hidden = true;
+            qa('[data-order-fix-choice="' + id + '"]').forEach((b) => { b.disabled = false; });
+          }
+          if (draftEl) draftEl.classList.remove('line-through', 'text-red-700');
+          if (fixedEl) fixedEl.hidden = true;
+        }
+        step2cBadge.textContent = '0 / 6 gecontroleerd';
+        step2cBadge.className = BADGE_OPEN_CLS;
+        chkBestelbonMeta.textContent = '0/6 gecontroleerd';
+
+        // Reset checklist & completion banner
+        setChecklistDone(chkBallonnen, false, 1);
+        setChecklistDone(chkZaag, false, 2);
+        setChecklistDone(chkMat, false, 3);
+        setChecklistDone(chkBestelbon, false, 4);
+        completionPanel.hidden = true;
+
+        setFeedback('neutral', INITIAL_FEEDBACK);
+        emitProgress();
+      }
+
+      if (resetBtn) resetBtn.addEventListener('click', resetExercise);
+      if (completeResetBtn) completeResetBtn.addEventListener('click', resetExercise);
+
+      root.__exerciseApi = {
+        reset: resetExercise,
+        getProgress: getProgress
+      };
+
+      emitProgress();
+    })(document.getElementById('ex5-app'));
+  </script>
+</body>
+</html>

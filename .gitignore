@@ -1,0 +1,26 @@
+# Teamwork agent state & internal coordination specs (NEVER commit or publish)
+.agents/
+PROJECT.md
+TEST_INFRA.md
+TEST_READY.md
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Automated test artifacts, screenshots & temporary files
+test-artifacts/
+*.tmp
+*.bak
+*.swp
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
